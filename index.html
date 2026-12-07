@@ -73,14 +73,15 @@ ul.pts li b{color:var(--blue)}
 .panel-open .rav{width:19px;height:19px;font-size:8px}.panel-open .rchip .code{font-size:9px}
 .panel-open .profile-up,.panel-open .profile-down{min-height:0;flex:none;position:relative}
 .panel-open .profile-up.active,.panel-open .profile-down.active{height:210px;background:var(--drive-bg)}
-.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:50px;background:#fff}
+.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:50px;background:var(--drive-bg)}
 .panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
 .panel-open .team-controls{position:fixed;top:52px;left:max(20px,calc(50% - 586px));right:max(20px,calc(50% - 586px));margin:0}
 .panel-open .panel-head{font-size:13px;margin-bottom:7px}
 .panel-open #teamPanel{margin-top:12px}
 .profile-pct{position:absolute;left:6px;top:7px;font-size:10px;font-weight:900;color:var(--drive);line-height:1}
-.profile-pct.bottom{top:7px;color:var(--drive)}
+.profile-pct.bottom{top:auto;bottom:7px;color:var(--drive)}
+.profile-neutral-pct{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:900;letter-spacing:0;color:#888}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
 .dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
@@ -114,8 +115,8 @@ ul.pts li b{color:var(--blue)}
 .drive-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .profile-drive{border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .profile-up{background:var(--drive-bg);padding:10px 9px 8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;min-height:180px}
-.profile-down{background:#f9f9f9;padding:8px 9px 10px;display:flex;flex-direction:column;min-height:180px;border-radius:0 0 10px 10px}
-.profile-neutral{padding:4px 8px;background:#f4f4f4;border-top:1.5px dashed #bbb;border-bottom:1.5px dashed #bbb;text-align:center;font-size:6.5px;font-weight:900;letter-spacing:.1em;color:#bbb}
+.profile-down{background:var(--drive-bg);padding:8px 9px 10px;display:flex;flex-direction:column;min-height:180px;border-radius:0 0 10px 10px}
+.profile-neutral{position:relative;padding:4px 8px;background:#f4f4f4;border-top:1.5px dashed #bbb;border-bottom:1.5px dashed #bbb;text-align:center;font-size:6.5px;font-weight:900;letter-spacing:.1em;color:#bbb}
 .profile-copy{background:rgba(255,255,255,.72);border-radius:7px;padding:8px 9px;border-left:3px solid var(--drive);flex:1}
 .profile-copy.down{background:rgba(255,255,255,.82);border-left-color:#9CA3AF}
 .profile-copy .score{font-size:8px;font-weight:800;color:var(--drive);margin-bottom:5px;letter-spacing:.02em}
@@ -454,7 +455,7 @@ function teamMirrorCard(dr,tl,mode){
       <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
       ${isUp?active:'<div style="flex:1"></div>'}
     </div>
-    <div class="profile-neutral">— <span style="color:#888">${tl.pct.neutral}%</span> · NEUTRAL · 5 —</div>
+    <div class="profile-neutral"><span class="profile-neutral-pct">${tl.pct.neutral}%</span>— NEUTRAL · 5 —</div>
     <div class="profile-down ${isUp?'inactive':'active'}">
       <div class="profile-pct bottom">${tl.pct.avoid}%</div>
       ${isUp?'<div style="flex:1"></div>':active}
