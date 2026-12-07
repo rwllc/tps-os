@@ -77,6 +77,7 @@ ul.pts li b{color:var(--blue)}
 .panel-open .profile-up.active,.panel-open .profile-down.active{height:220px;background:var(--drive-bg)}
 .panel-open .profile-up.inactive{height:55px;background:#fff}
 .panel-open .profile-down.inactive{height:65px;background:#fff}
+.panel-open .profile-up.neutral-half,.panel-open .profile-down.neutral-half{height:105px;background:#fff}
 .panel-open .profile-down.active{background:var(--drive-bg)!important;padding-bottom:12px}
 .panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
@@ -121,7 +122,7 @@ ul.pts li b{color:var(--blue)}
 .profile-drive{border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .profile-up{background:var(--drive-bg);padding:10px 9px 8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;min-height:180px}
 .profile-down{background:var(--drive-bg);padding:8px 9px 10px;display:flex;flex-direction:column;min-height:180px;border-radius:0 0 10px 10px}
-.profile-neutral{position:relative;padding:4px 8px;background:#f4f4f4;border-top:1.5px dashed #bbb;border-bottom:1.5px dashed #bbb;text-align:center;font-size:6.5px;font-weight:900;letter-spacing:.1em;color:#bbb}
+.profile-neutral{position:relative;padding:4px 8px;background:var(--drive-bg);border-top:1.5px dashed var(--drive);border-bottom:1.5px dashed var(--drive);text-align:center;font-size:6.5px;font-weight:900;letter-spacing:.1em;color:#888}
 .profile-copy{background:rgba(255,255,255,.72);border-radius:7px;padding:8px 9px;border-left:3px solid var(--drive);flex:1}
 .profile-copy.down{background:rgba(255,255,255,.82);border-left-color:#9CA3AF}
 .profile-copy .score{font-size:8px;font-weight:800;color:var(--drive);margin-bottom:5px;letter-spacing:.02em}
@@ -425,7 +426,7 @@ function drawMap(){
     Object.keys(groups).forEach(sc=>{
       const s=+sc, ids=groups[sc], top=scorePct(s);
       ids.forEach((pi,k)=>{
-        const p=TEAM[pi], left=ids.length===1?50:50+(k-(ids.length-1)/2)*34;
+        const p=TEAM[pi], rawLeft=ids.length===1?50:50+(k-(ids.length-1)/2)*34, left=Math.max(7,Math.min(93,rawLeft));
         dots+=`<div class="dot" data-pi="${pi}" style="top:${top}%;left:${left}%;background:${p.color}" title="${p.first} · full profile" onclick="showProfileInline(${pi})">${p.init}</div>`;
       });
     });
@@ -522,12 +523,12 @@ function showProfileInline(pi){
     const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
     const isUp=d==='UP',isDown=d==='DOWN',isN=d==='NEUTRAL';
     return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
-      <div class="profile-up ${isUp?'active':'inactive'}">
+      <div class="profile-up ${isUp?'active':isN?'neutral-half':'inactive'}">
         <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
         ${isUp?`<div class="profile-copy"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
       </div>
       <div class="profile-neutral">— NEUTRAL · 5 —${isN?`&nbsp;<span style="color:${dr.color};font-size:7.5px">${p.init} · ${s}</span>`:''}</div>
-      <div class="profile-down ${isUp?'inactive':'active'}">
+      <div class="profile-down ${isDown?'active':isN?'neutral-half':'inactive'}">
         ${isDown?`<div class="profile-copy down"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
         <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
       </div></div>`;
