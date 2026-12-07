@@ -71,6 +71,12 @@ ul.pts li b{color:var(--blue)}
 .numbered-pts li{counter-increment:useit;display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start;font-size:clamp(19px,1.8vw,25px);line-height:1.38;margin:0 0 25px}
 .numbered-pts li::before{content:counter(useit);display:flex;align-items:center;justify-content:center;width:39px;height:39px;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;font-weight:900;line-height:1}
 .numbered-pts li b{color:var(--blue);display:block;margin-bottom:3px}
+.ai-page .discussion-grid{margin-top:4px}
+.ai-page .discussion-card{min-height:250px}
+.ai-page .discussion-card h2{margin-bottom:12px}
+.ai-page .discussion-card p{font-size:clamp(19px,1.8vw,25px);line-height:1.35;color:#252a2f}
+.ai-page .numbered-pts{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
+@media(max-width:900px){.ai-page .numbered-pts{grid-template-columns:1fr}}
 
 /* ── TPS-OS / EOS WORKSPACE ── */
 .tpos-shell{border:1px solid var(--line);border-radius:12px;background:#f8fafb;overflow:hidden;margin-top:4px}
@@ -387,11 +393,11 @@ const SLIDES=[
   </div>`},
 
 {tab:'AI in 2027',eyebrow:'1:40 · AI AND AUTOMATION · BOB WOOD',h1:'Where AI earns its keep in 2027',body:
- cards([['Scorecard','A few numbers, automatically, every Monday'],['Process','SOPs captured from the people who do the work'],['Speed',"Quotes and follow-up that don't go cold"]])+
- pts([["Start where the data already lives.","Aspire already tracks the quote lifecycle, labor against estimate and margin by account. We read what's there before we build anything new."],
-      ["Automate the follow-up, not the judgment.","A daily brief on which proposals are aging and which accounts have never been asked about a second service. People still decide."],
-      ["Capture the process from the experts.","We record how the work is actually done, and AI drafts the SOP. Doug's knowledge becomes the company's, not just Doug's."],
-      ["The TPS OS.","One place that holds the plan, the scorecard, the accountability chart and the process library. You're looking at the first screen of it right now."]])},
+ `<div class="ai-page"><div class="discussion-grid">
+   <section class="discussion-card"><div class="num">1</div><h2>Scorecard</h2><p>A few numbers, automatically, every Monday.</p></section>
+   <section class="discussion-card"><div class="num">2</div><h2>Process</h2><p>SOPs captured from the people who do the work.</p></section>
+   <section class="discussion-card"><div class="num">3</div><h2>Speed</h2><p>Quotes and follow-up that don't go cold.</p></section>
+ </div>${numberedPts([["Automate the follow-up, not the judgment.","A daily brief on which proposals are aging and which accounts have never been asked about a second service. People still decide."],["Capture the process from the experts.","We record how the work is actually done, and AI drafts the SOP. Doug's knowledge becomes the company's, not just Doug's."],["The TPS OS.","One place that holds the plan, the scorecard, the accountability chart and the process library. You're looking at the first screen of it right now."],["Build from the work already happening.","Read the existing operating signals, then turn the highest-value opportunities into practical workflows for the team."]])}</div>`},
 
 ];
 
