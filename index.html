@@ -153,6 +153,7 @@ ul.pts li b{color:var(--blue)}
 .dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
 .dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
 .dhead .dw{font-size:13px;font-weight:700;color:#444;margin:5px 0 0;text-align:center;display:block}
+.dw.verify-label,.down-desc.verify-label{font-size:24px;font-weight:900;line-height:1.05;color:#5B21B6;margin-top:5px}
 .dbody{position:relative;width:100%;height:500px;border-radius:14px;border:2.5px solid;overflow:hidden;background:#fff}
 .dmid{position:absolute;left:6px;right:6px;top:50%;height:1px;border-top:1.5px dashed;opacity:.35}
 .dmidlbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:7px;font-weight:900;letter-spacing:.08em;opacity:.4;text-transform:uppercase;white-space:nowrap;background:#f4f4f4;padding:4px 8px;color:#bbb}
@@ -196,6 +197,7 @@ ul.pts li b{color:var(--blue)}
 .profile-headline .pill{display:inline-block;padding:3px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
 .profile-headline .desc{font-size:7.5px;color:#777;font-style:italic;margin-top:3px}
 .profile-direction{text-align:center;margin-top:8px}.profile-direction .desc{font-size:7.5px;color:#c0c0c0;font-style:italic;margin-bottom:3px}
+.profile-headline .desc.verify-label,.profile-direction .desc.verify-label{font-size:clamp(11px,1vw,15px);font-weight:900;color:#5B21B6;font-style:normal;line-height:1.1}
 .profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
 .panel-open .profile-ntv{font-size:clamp(9px,.95vw,13px);line-height:1.45}
 .panel-open .profile-ntv .tag{font-size:clamp(6px,.55vw,8px)}
@@ -519,11 +521,11 @@ function drawMap(){
     });
     return `<div class="dcol">
       <div class="dhead" style="background:${dr.color}">↑ ${dr.useWord}</div>
-      <div class="dw">${dr.useDesc}</div>
+      <div class="dw${dr.name==='VERIFY'?' verify-label':''}">${dr.useDesc}</div>
       <div class="dbody" style="border-color:${dr.color}">${dots}</div>
       <div class="drive-name" style="color:${dr.color}">${dr.name}</div>
       <div class="dfoot" style="background:${dr.color}">↓ ${dr.avoidWord}</div>
-      <div class="down-desc">${dr.avoidDesc}</div></div>`;
+      <div class="down-desc${dr.name==='VERIFY'?' verify-label':''}">${dr.avoidDesc}</div></div>`;
   }).join('');
   document.getElementById('roster').innerHTML=
     TEAM.map((p,i)=>`<div class="rchip" data-pi="${i}" onclick="showProfileInline(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} <span class="code">${p.init} · ${p.id}</span></div>`).join('')
@@ -548,14 +550,14 @@ function teamMirrorCard(dr,tl,mode){
   return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
     <div class="profile-up ${isUp?'active':'inactive'}">
       <div class="profile-pct">${tl.pct.use}%</div>
-      <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
+      <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc${dr.name==='VERIFY'?' verify-label':''}">${dr.useDesc}</div></div>
       ${isUp?active:'<div style="flex:1"></div>'}
     </div>
     <div class="profile-neutral"><span class="profile-neutral-pct">${tl.pct.neutral}%</span>— NEUTRAL · 5 —</div>
     <div class="profile-down ${isUp?'inactive':'active'}">
       <div class="profile-pct bottom">${tl.pct.avoid}%</div>
       ${isUp?'<div style="flex:1"></div>':active}
-      <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
+      <div class="profile-direction"><div class="desc${dr.name==='VERIFY'?' verify-label':''}">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
     </div></div>`;
 }
 
@@ -611,13 +613,13 @@ function showProfileInline(pi){
     const isUp=d==='UP',isDown=d==='DOWN',isN=d==='NEUTRAL';
     return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
       <div class="profile-up ${isUp?'active':isN?'neutral-half':'inactive'}">
-        <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
+        <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc${dr.name==='VERIFY'?' verify-label':''}">${dr.useDesc}</div></div>
         ${isUp?`<div class="profile-copy"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
       </div>
       <div class="profile-neutral">— NEUTRAL · 5 —</div>
       <div class="profile-down ${isDown?'active':isN?'neutral-half':'inactive'}">
         ${isDown?`<div class="profile-copy down"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
-        <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
+        <div class="profile-direction"><div class="desc${dr.name==='VERIFY'?' verify-label':''}">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
       </div></div>`;
   }).join('');
   const panel=document.getElementById('teamPanel');
