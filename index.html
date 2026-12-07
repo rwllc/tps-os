@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMac
 .tab.aside.on .n{background:var(--i);color:#fff}
 
 /* ── SLIDE SHELL ── */
-#stage{position:fixed;top:var(--tab-h);left:0;right:0;bottom:0;overflow-y:auto}
+#stage{position:fixed;top:var(--tab-h);left:0;right:0;bottom:46px;overflow-y:auto}
 .slide{display:none;min-height:100%;padding:38px 54px 88px;max-width:1280px;margin:0 auto;animation:fade .22s ease}
 .slide.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -66,6 +66,12 @@ ul.pts li b{color:var(--blue)}
 /* ── TEAM MAP ── */
 #mapWrap{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
 .panel-open .slide.on .eyebrow,.panel-open .slide.on h1,.panel-open .team-intro{display:none}
+.panel-open #mapWrap .dbody{height:220px}
+.panel-open .roster{display:none}
+.panel-open .profile-up,.panel-open .profile-down{height:125px;min-height:0}
+.panel-open .profile-copy{overflow:auto}
+.panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
+.panel-open .panel-head{font-size:13px;margin-bottom:7px}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
 .dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
@@ -414,7 +420,7 @@ function drawMap(){
       <div class="down-desc">${dr.avoidDesc}</div></div>`;
   }).join('');
   document.getElementById('roster').innerHTML=
-    TEAM.map((p,i)=>`<div class="rchip" data-pi="${i}" onclick="showProfileInline(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} ${p.last} <span class="code">${p.id}</span></div>`).join('')
+    TEAM.map((p,i)=>`<div class="rchip" data-pi="${i}" onclick="showProfileInline(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} <span class="code">${p.init} · ${p.id}</span></div>`).join('')
     +`<div class="rchip pend"><span class="rav" style="background:${PENDING.color}">CJ</span>CJ <span class="code">pending</span></div>`;
 }
 
