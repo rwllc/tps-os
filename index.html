@@ -504,7 +504,7 @@ function showProfileInline(pi){
         <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
         ${isUp?`<div class="profile-copy"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
       </div>
-      <div class="profile-neutral">— NEUTRAL · 5 —${isN?`&nbsp;<span style="color:${dr.color};font-size:7.5px">${p.init} · ${s}</span>`:''}</div>
+      <div class="profile-neutral">— NEUTRAL · 5 —</div>
       <div class="profile-down ${isDown?'active':isN?'neutral-half':'inactive'}">
         ${isDown?`<div class="profile-copy down"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
         <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
