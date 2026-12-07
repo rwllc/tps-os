@@ -74,7 +74,13 @@ ul.pts li b{color:var(--blue)}
 .tpos-slot{margin-top:18px;background:#fff;border:1px dashed #b8c7cf;border-radius:8px;padding:14px 16px;color:#52636d}
 .tpos-slot strong{display:block;color:var(--blue);font-size:12px;margin-bottom:4px}
 .tpos-slot span{font-size:12px}
+.tpos-pdfs{margin-top:18px}
+.tpos-pdfs h4{font-size:12px;color:var(--blue);margin-bottom:9px}
+.tpos-pdf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tpos-pdf{display:block;border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px 10px;color:var(--blue);font-size:11px;font-weight:800;text-decoration:none}
+.tpos-pdf:hover{border-color:var(--blue);background:#f2f7fa}
 @media(max-width:860px){.tpos-tools{grid-template-columns:1fr}.tpos-work{padding:20px}.tpos-title{font-size:23px}}
+@media(max-width:860px){.tpos-pdf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ── CULTURE BARS ── */
 .legend{display:flex;gap:20px;margin-bottom:14px;font-size:11px;font-weight:800;letter-spacing:.08em}
@@ -374,6 +380,14 @@ const TPS_EOS_SUBS={
  process:['SOP Library','SOPs to Build','Estimating','Routing & Scheduling','Sales / Quote-to-Close','Crew Onboarding'],
  traction:['90-Day Rocks','Level 10 Meetings','Meeting Pulse','To-Dos','Quarterly Review','Today → Target']
 };
+const TPS_TOOLKIT={
+ vision:[['EOS Model — Overview','eos-model-overview.pdf'],['EOS Model — Explained','eos-model-explained.pdf'],['Vision/Traction Organizer (V/TO)','vto.pdf']],
+ people:[['Accountability Chart','accountability-chart.pdf'],['People Analyzer','people-analyzer.pdf'],['GWC','gwc.pdf'],['Delegate & Elevate','delegate-elevate.pdf'],['LMA Questionnaire','lma-questionnaire.pdf'],['The 5 Rules','five-rules.pdf']],
+ data:[['Scorecard','scorecard.pdf']],
+ issues:[['Issues Solving Track (IDS)','issues-solving-track.pdf']],
+ process:[['3-Step Process Documenter','process-documenter.pdf']],
+ traction:[['Quarterly Rocks','quarterly-rocks.pdf'],['Level 10 Meeting','level-10-meeting.pdf'],['Meeting Pulse','meeting-pulse.pdf']]
+};
 let tpsEosSub='';
 function renderTpsEos(){
  const nav=document.getElementById('tposNav'),work=document.getElementById('tposWork');
@@ -382,7 +396,8 @@ function renderTpsEos(){
  const x=TPS_EOS.find(v=>v.key===tpsEosCurrent)||TPS_EOS[0];
  const subs=TPS_EOS_SUBS[x.key]||[];
  if(!subs.includes(tpsEosSub))tpsEosSub=subs[0]||'';
- work.innerHTML=`<div class="tpos-kicker">TPS-OS · EOS COMPONENT ${TPS_EOS.indexOf(x)+1} OF 6</div><div class="tpos-title">${x.title}</div><p class="tpos-desc">${x.desc}</p><div class="tpos-subnav">${subs.map(s=>`<button class="${s===tpsEosSub?'on':''}" onclick="showTpsEosSub(${JSON.stringify(s)})">${s}</button>`).join('')}</div><div class="tpos-tools">${x.tools.map(t=>`<article class="tpos-tool"><h3>${t[0]} · ${t[1]}</h3><p>${t[2]}</p></article>`).join('')}</div><div class="tpos-slot"><strong>${tpsEosSub} · TPS workspace slot</strong><span>Ready for TPS data, owners, records and decisions. CorpsCapital-specific content was intentionally removed; this is where the corresponding TPS material will be entered.</span></div><div class="tpos-status"><b>Local TPS workspace:</b> the navigation and content slots are now established. We can populate them with TPS records as they become available, without changing the operating structure.</div>`;
+ const pdfs=TPS_TOOLKIT[x.key]||[];
+ work.innerHTML=`<div class="tpos-kicker">TPS-OS · EOS COMPONENT ${TPS_EOS.indexOf(x)+1} OF 6</div><div class="tpos-title">${x.title}</div><p class="tpos-desc">${x.desc}</p><div class="tpos-subnav">${subs.map(s=>`<button class="${s===tpsEosSub?'on':''}" onclick="showTpsEosSub(${JSON.stringify(s)})">${s}</button>`).join('')}</div><div class="tpos-tools">${x.tools.map(t=>`<article class="tpos-tool"><h3>${t[0]} · ${t[1]}</h3><p>${t[2]}</p></article>`).join('')}</div><div class="tpos-pdfs"><h4>EOS TOOLKIT · BLANK WORKING PDFs</h4><div class="tpos-pdf-grid">${pdfs.map(p=>`<a class="tpos-pdf" href="eos-toolkit/${p[1]}" target="_blank" rel="noopener">📄 ${p[0]}</a>`).join('')}</div></div><div class="tpos-slot"><strong>${tpsEosSub} · TPS workspace slot</strong><span>Ready for TPS data, owners, records and decisions. CorpsCapital-specific content was intentionally removed; this is where the corresponding TPS material will be entered.</span></div><div class="tpos-status"><b>Local TPS workspace:</b> the navigation, content slots and blank EOS tools are now established. We can populate them with TPS records as they become available, without changing the operating structure.</div>`;
 }
 function showTpsEos(key){tpsEosCurrent=key;renderTpsEos()}
 function showTpsEosSub(sub){tpsEosSub=sub;renderTpsEos()}
