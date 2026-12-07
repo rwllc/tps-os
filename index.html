@@ -82,18 +82,23 @@ ul.pts li b{color:var(--blue)}
 .rchip .code{color:var(--mut);font-weight:600;font-size:11px}
 .rchip.pend{opacity:.55;cursor:default}
 
-/* ── MODAL ── */
-#modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:22px}
-#modal.on{display:flex}
-.mbox{background:#fff;border-radius:12px;max-width:880px;width:100%;max-height:86vh;overflow:auto;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.mhead{font-size:21px;font-weight:900;margin-bottom:4px}
-.msub{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
-.pill{padding:3px 10px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#fff}
-.ntv{border:1px solid var(--line);border-radius:8px;padding:13px;margin-top:10px}
+/* ── INLINE PANEL (team views + individual profile; never overlays) ── */
+.ntv{border:1px solid var(--line);border-radius:8px;padding:13px}
 .ntv .tag{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.12em;color:#fff;padding:2px 7px;border-radius:3px;margin-bottom:5px}
 .ntv p{font-size:13px;line-height:1.55;color:#333;margin-bottom:11px}
+.ntv p:last-child{margin-bottom:0}
 .mcols{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
-.mclose{float:right;background:none;border:none;font-size:26px;color:var(--mut);cursor:pointer;line-height:1;margin:-6px -6px 0 0}
+.vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
+.vtab:hover{border-color:var(--blue);color:var(--blue)}
+.vtab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#teamPanel{display:none;margin-top:26px;padding-top:22px;border-top:2px solid var(--ltgrey)}
+#teamPanel.on{display:block}
+.panel-head{font-size:15px;font-weight:900;color:var(--blue);margin-bottom:14px;letter-spacing:.01em}
+.pclose{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 13px;font-size:11.5px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit}
+.pclose:hover{border-color:var(--blue);color:var(--blue)}
+.dot.sel{outline:3px solid #222;outline-offset:1px}
+.rchip.sel{border-color:var(--blue);background:#f2f7fa}
 
 /* ── FOOTER NAV ── */
 #foot{position:fixed;bottom:0;left:0;right:0;height:46px;background:#fff;border-top:1px solid var(--line);
@@ -114,8 +119,6 @@ ul.pts li b{color:var(--blue)}
 
 <nav id="tabs"></nav>
 <div id="stage"></div>
-
-<div id="modal" onclick="if(event.target===this)closeM()"><div class="mbox" id="mbox"></div></div>
 
 <div id="foot">
   <div class="brand">TPS OS · INSTINCTIVE DRIVES</div>
@@ -187,6 +190,26 @@ const NTV={
       vuln:"Can dismiss a good idea that arrives with enthusiasm and incomplete information."}}};
 
 const PENDING={first:'CJ',last:'',init:'CJ',color:'#9aa1a8'};
+
+const TEAM_LEVEL={
+ VERIFY:{pct:{use:86,neutral:14,avoid:0},dominant:'UP',
+  culture:"This team is wired to get it right and to have the data, evidence and rationale to explain its decisions. A thorough, analytical approach gives it a natural talent for higher-level strategy and solving complex problems. It will raise the bar through best practice, continuous improvement and excellence.",
+  strategy:"<b>Analytical excellence and sound judgment.</b> Use Verify gives the team a natural talent for gathering evidence, understanding root causes, comparing options and raising standards. The team is likely to ask, &ldquo;What do we know, how do we know it, and what is the right way to solve the underlying problem?&rdquo; This supports quality decisions, strong strategy, continuous improvement and credible recommendations to customers and leadership.",
+  watchout:"<b>Analysis can become a prerequisite for movement.</b> Use Verify may cause the team to keep gathering evidence after it already has enough information to make a responsible decision. The risk is not lack of intelligence &mdash; it is delayed commitment, excessive refinement, or a good decision made later than the opportunity required.<br><br><i>Watch for:</i> repeated requests for more data, difficulty separating important information from merely interesting information, and standards that make a first step feel unsafe."},
+ AUTHENTICATE:{pct:{use:86,neutral:14,avoid:0},dominant:'UP',
+  culture:"This team is wired to get the job done by taking ownership and getting personally involved in delivering tangible results. It has a natural talent for identifying the critical issues and speaking to them openly and directly, seeking to eliminate waste and move quickly from discussion to action.",
+  strategy:"<b>Ownership and practical execution.</b> Use Authenticate gives the team a strong bias toward personal responsibility and tangible results. Team members are likely to clarify what needs to happen, identify the critical issue, address it directly, and take action rather than wait for perfect coordination. The combination of Verify and Authenticate is powerful: the team can both understand the problem and mobilize to solve it.",
+  watchout:"<b>Directness can become bluntness or takeover.</b> Use Authenticate favors literal, transparent, action-oriented communication. Under pressure that can feel transactional or impatient with relationship dynamics. A strong ownership instinct can also lead people to jump in and solve problems for others, unintentionally limiting that person's ownership and learning.<br><br><i>Watch for:</i> correcting before listening, solving instead of coaching, and assuming clarity of intent guarantees clarity of impact."},
+ COMPLETE:{pct:{use:57,neutral:14,avoid:29},dominant:'UP',
+  culture:"A moderate majority gives the team an important execution layer: seeing the whole picture, coordinating moving parts, anticipating resources and contingencies, keeping commitments visible and building repeatable process.",
+  strategy:"<b>Reliable delivery and operational discipline.</b> The Use Complete majority adds an important execution layer. It supports seeing the whole picture, coordinating moving parts, anticipating resources and contingencies, keeping commitments visible, and building repeatable processes. This is a strong culture for work that requires dependable follow-through, customer trust, quality control and scalable operating practices.",
+  watchout:"<b>Complete can overcomplicate decisions, or protect the plan too long.</b> The team's desire to understand consequences, dependencies and the whole system is valuable. Its downside is that a decision can become heavier than necessary, or course-correction gets delayed because too many downstream effects have been identified.<br><br><i>Watch for:</i> plans becoming ends in themselves, reluctance to revisit an earlier assumption, and processes that remain in place after they stop adding value."},
+ IMPROVISE:{pct:{use:0,neutral:14,avoid:86},dominant:'DOWN',
+  culture:"A strong Avoid Improvise culture gives the team a valuable safeguard against hype, overpromising, impulsive commitments and poorly scoped initiatives. The team is naturally inclined to protect quality, capacity, reputation and long-term sustainability.",
+  strategy:"<b>Risk awareness and sustainable outcomes.</b> The strong Avoid Improvise culture gives the team a valuable safeguard against hype, overpromising, impulsive commitments, and poorly scoped initiatives. The team is naturally inclined to protect quality, capacity, reputation, and long-term sustainability &mdash; especially strong when the cost of a preventable mistake is high.",
+  watchout:"<b>Avoid Improvise can narrow the opportunity field.</b> The strongest blind spot is likely underinvestment in possibility, experimentation, urgency and bold opportunity creation. The team may dismiss an idea because it arrives with incomplete information, enthusiasm, or a higher-than-normal risk profile &mdash; excellent at protecting the current business, slower to create the next one.<br><br><i>Watch for:</i> &ldquo;that will not work&rdquo; before a small test is designed, confusing enthusiasm with lack of substance, under-promoting wins, and choosing certainty over a manageable experiment."}};
+let curTeamView='culture';
+
 
 /* ═══════════ SLIDES ═══════════ */
 const cards=a=>`<div class="cards">${a.map(c=>`<div class="card"><div class="big">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join('')}</div>`;
@@ -263,9 +286,15 @@ const SLIDES=[
       ["The TPS OS.","One place that holds the plan, the scorecard, the accountability chart and the process library. You're looking at the first screen of it right now."]])},
 
 {tab:'Team Map',aside:true,eyebrow:'REFERENCE · NOT IN THE MAIN FLOW',h1:'The team map',body:
- `<p style="font-size:16px;color:#444;margin-bottom:18px;max-width:900px">Every leader plotted on all four drives. Click any dot for what that score means, or any name for the full profile. <b style="color:var(--blue)">Scores above 6 pull up, below 4 pull down, 5 is true centre.</b></p>
+ `<p style="font-size:16px;color:#444;margin-bottom:18px;max-width:900px">Every leader plotted on all four drives. <b style="color:var(--blue)">Scores above 6 pull up, below 4 pull down, 5 is true centre.</b> Use the tabs for the team view, or click any dot or name for an individual's full profile.</p>
+  <div class="vtabs">
+    <button class="vtab" data-mode="culture" onclick="showTeamView('culture')">Team Culture</button>
+    <button class="vtab" data-mode="strategies" onclick="showTeamView('strategies')">Leadership Strategies</button>
+    <button class="vtab" data-mode="watchouts" onclick="showTeamView('watchouts')">What to Watch Out For</button>
+  </div>
   <div id="mapWrap"></div>
   <div class="roster" id="roster"></div>
+  <div id="teamPanel"></div>
   <div class="note">Instinctive Drives® · I.D. System™ · 7 of 8 TPS leaders assessed</div>`}
 ];
 
@@ -297,6 +326,7 @@ function go(i){
   stage.scrollTop=0;
   tabs.children[i].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
   if(SLIDES[i].tab==='Culture')drawBars();
+  if(SLIDES[i].tab==='Team Map')showTeamView('culture');
 }
 
 /* culture bars */
@@ -331,7 +361,7 @@ function drawMap(){
       const s=+sc, ids=groups[sc], top=(9-s)/8*88+6;
       ids.forEach((pi,k)=>{
         const p=TEAM[pi], left=ids.length===1?50:50+(k-(ids.length-1)/2)*26;
-        dots+=`<div class="dot" style="top:${top}%;left:${left}%;background:${p.color}" title="${p.first} · ${s}" onclick="insight(${pi},${di})">${p.init}</div>`;
+        dots+=`<div class="dot" data-pi="${pi}" style="top:${top}%;left:${left}%;background:${p.color}" title="${p.first} · full profile" onclick="showProfileInline(${pi})">${p.init}</div>`;
       });
     });
     return `<div class="dcol" style="border-color:${dr.color}">
@@ -342,47 +372,64 @@ function drawMap(){
       <div class="dfoot" style="background:${dr.color}">↓ ${dr.avoidWord} — ${dr.avoidDesc}</div></div>`;
   }).join('');
   document.getElementById('roster').innerHTML=
-    TEAM.map((p,i)=>`<div class="rchip" onclick="profile(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} ${p.last} <span class="code">${p.id}</span></div>`).join('')
+    TEAM.map((p,i)=>`<div class="rchip" data-pi="${i}" onclick="showProfileInline(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} ${p.last} <span class="code">${p.id}</span></div>`).join('')
     +`<div class="rchip pend"><span class="rav" style="background:${PENDING.color}">CJ</span>CJ <span class="code">pending</span></div>`;
 }
 
-function chip(s,c){const d=dir(s);
-  return `<span class="pill" style="background:${d==='UP'?c:d==='DOWN'?'#6B7280':'#9CA3AF'}">${d==='UP'?'↑ UP':d==='DOWN'?'↓ DOWN':'~ NEUTRAL'} · ${s} · ${intensity(s)}</span>`;}
+function pctLine(p){return `USE ${p.use}%  &middot;  NEUTRAL ${p.neutral}%  &middot;  AVOID ${p.avoid}%`;}
+
+function teamViewCard(dr,sub,body){
+  return `<div style="border:2px solid ${dr.color};border-radius:9px;overflow:hidden">
+    <div style="background:${dr.color};color:#fff;padding:9px 10px;text-align:center">
+      <div style="font-size:11px;font-weight:900;letter-spacing:.08em">${dr.name}</div>
+      <div style="font-size:10px;opacity:.92;margin-top:2px">${sub}</div></div>
+    <div style="padding:13px;font-size:12.5px;line-height:1.55;color:#333;background:#fff">${body}</div></div>`;
+}
 
 function ntvHTML(n){return `<div class="ntv">
   <span class="tag" style="background:#005088">NEED</span><p>${n.need}</p>
   <span class="tag" style="background:#15803D">TALENT</span><p>${n.talent}</p>
-  <span class="tag" style="background:#B45309">VULNERABILITY</span><p style="margin-bottom:0">${n.vuln}</p></div>`;}
+  <span class="tag" style="background:#B45309">VULNERABILITY</span><p>${n.vuln}</p></div>`;}
 
-function insight(pi,di){
-  const p=TEAM[pi],dr=DRIVES[di],s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
-  const w=d==='UP'?`↑ ${dr.useWord} — ${dr.useDesc}`:d==='DOWN'?`↓ ${dr.avoidWord} — ${dr.avoidDesc}`:'~ Neutral';
-  openM(`<button class="mclose" onclick="closeM()">×</button>
-    <div class="mhead" style="color:${p.color}">${p.first} ${p.last}</div>
-    <div class="msub"><span class="pill" style="background:${dr.color}">${dr.name}</span>${chip(s,dr.color)}</div>
-    <div style="font-size:14px;font-weight:800;color:${dr.color};margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #f0f0f0">${w}</div>
-    ${ntvHTML(n)}`);
+function showTeamView(mode){
+  curTeamView=mode;
+  document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  document.querySelectorAll('.dot.sel,.rchip.sel').forEach(e=>e.classList.remove('sel'));
+  const label=mode==='culture'?'Team Culture, by Drive':mode==='strategies'?'Leadership Strategies, by Drive':'What to Watch For, by Drive';
+  const cards=DRIVES.map(dr=>{
+    const tl=TEAM_LEVEL[dr.name];
+    const sub=mode==='culture'?pctLine(tl.pct):(tl.dominant==='UP'?`&uarr; ${dr.useWord} dominant`:`&darr; ${dr.avoidWord} dominant`);
+    const body=mode==='culture'?tl.culture:mode==='strategies'?tl.strategy:tl.watchout;
+    return teamViewCard(dr,sub,body);
+  }).join('');
+  const panel=document.getElementById('teamPanel');
+  panel.innerHTML=`<div class="panel-head">${label}</div><div class="mcols">${cards}</div>`;
+  panel.classList.add('on');
 }
-function profile(pi){
+
+function showProfileInline(pi){
+  document.querySelectorAll('.vtab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.dot').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
+  document.querySelectorAll('.rchip').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
   const p=TEAM[pi];
-  const cols=DRIVES.map((dr,di)=>{const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
+  const cols=DRIVES.map((dr,di)=>{
+    const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
     return `<div style="border:2px solid ${dr.color};border-radius:9px;overflow:hidden">
       <div style="background:${dr.color};color:#fff;padding:7px;text-align:center">
         <div style="font-size:10.5px;font-weight:900;letter-spacing:.08em">${dr.name}</div>
         <div style="font-size:19px;font-weight:900;margin-top:1px">${s}</div>
-        <div style="font-size:9px;opacity:.9">${d} · ${intensity(s)}</div></div>
-      <div style="padding:9px;background:${dr.bg}">${ntvHTML(n).replace('class="ntv"','class="ntv" style="background:#fff"')}</div></div>`;}).join('');
-  openM(`<button class="mclose" onclick="closeM()">×</button>
-    <div class="mhead" style="color:${p.color}">${p.first} ${p.last}</div>
-    <div class="msub"><span style="font-size:13px;color:#6b7280">I.D. <b style="color:${p.color};font-size:16px">${p.id}</b> · Verify ${p.scores[0]} · Authenticate ${p.scores[1]} · Complete ${p.scores[2]} · Improvise ${p.scores[3]}</span></div>
-    <div class="mcols">${cols}</div>`);
+        <div style="font-size:9px;opacity:.9">${d} &middot; ${intensity(s)}</div></div>
+      <div style="padding:9px;background:${dr.bg}">${ntvHTML(n)}</div></div>`;
+  }).join('');
+  const panel=document.getElementById('teamPanel');
+  panel.innerHTML=`<div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <span style="color:${p.color}">${p.first} ${p.last} &mdash; Full Profile <span style="font-weight:600;color:#9aa1a8;font-size:12px">I.D. ${p.id}</span></span>
+      <button class="pclose" onclick="showTeamView(curTeamView)">&larr; Back to team view</button></div>
+    <div class="mcols">${cols}</div>`;
+  panel.classList.add('on');
 }
-function openM(h){document.getElementById('mbox').innerHTML=h;document.getElementById('modal').classList.add('on');}
-function closeM(){document.getElementById('modal').classList.remove('on');}
 
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeM();return;}
-  if(document.getElementById('modal').classList.contains('on'))return;
   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
   if(e.key==='Home')go(0);
