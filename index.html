@@ -45,6 +45,8 @@ h2{font-size:17px;font-weight:800;color:var(--blue);margin:26px 0 11px}
 .card{background:var(--ltgrey);border-radius:6px;padding:18px 18px 16px}
 .card .big{font-size:clamp(22px,2.6vw,34px);font-weight:900;color:var(--blue);line-height:1;letter-spacing:-.02em;margin-bottom:9px}
 .card .lbl{font-size:13px;line-height:1.4;color:#222}
+.intro-cards .card .big{font-size:clamp(28px,3.4vw,44px);margin-bottom:13px}
+.intro-cards .card .lbl{font-size:clamp(17px,1.65vw,23px);line-height:1.35}
 
 ul.pts{list-style:none}
 ul.pts li{font-size:clamp(15px,1.45vw,18px);line-height:1.5;margin-bottom:15px;padding-left:0}
@@ -337,14 +339,15 @@ let curTeamView='culture';
 
 /* ═══════════ SLIDES ═══════════ */
 const cards=a=>`<div class="cards">${a.map(c=>`<div class="card"><div class="big">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join('')}</div>`;
+const introCards=a=>`<div class="cards intro-cards">${a.map(c=>`<div class="card"><div class="big">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join('')}</div>`;
 const pts=a=>`<ul class="pts">${a.map(p=>`<li><b>${p[0]}</b> ${p[1]}</li>`).join('')}</ul>`;
 const numberedPts=a=>`<ol class="numbered-pts">${a.map(p=>`<li><div><b>${p[0]}</b>${p[1]}</div></li>`).join('')}</ol>`;
 
 const SLIDES=[
 {tab:'Intro',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:"Why I'm here, and how I work",body:
- cards([['I.D.','Instinctive Drives — how each of you is built to perform'],
-        ['TP-OS','The operating system, from <i>Traction</i> and <i>Rocket Fuel</i>'],
-        ['AI','Built into the process, not bolted on']])+
+ introCards([['ID','Instinctive Drives — how each of you is built to perform and how you operate as a team.'],
+        ['TPOS','The operating system from <i>Traction</i> and <i>Rocket Fuel</i>.'],
+        ['AI','Implement processes, systems, and data for speed and efficiency.']])+ 
  pts([["Coaching and advisory, not a seminar.","I work alongside a leadership team for a year, not a day. You keep the system after I'm gone."],
       ["I've sat in your seat.","I helped grow a company from $6M to $25M over ten years as the integrator. I know what breaks at $5M, $9M and $20M."],
       ["Today is three things.","How this team is wired. The operating system we'll run on. And where AI earns its keep in 2027."]])+
