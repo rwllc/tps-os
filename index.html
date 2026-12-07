@@ -68,8 +68,10 @@ ul.pts li b{color:var(--blue)}
 .panel-open .slide.on .eyebrow,.panel-open .slide.on h1,.panel-open .team-intro{display:none}
 .panel-open #mapWrap .dbody{height:220px}
 .panel-open .roster{display:none}
-.panel-open .profile-up,.panel-open .profile-down{height:125px;min-height:0}
-.panel-open .profile-copy{overflow:auto}
+.panel-open .profile-up,.panel-open .profile-down{min-height:0;flex:none}
+.panel-open .profile-up.active,.panel-open .profile-down.active{height:220px}
+.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:50px}
+.panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
 .panel-open .panel-head{font-size:13px;margin-bottom:7px}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -440,12 +442,12 @@ function teamMirrorCard(dr,tl,mode){
   const body=mode==='culture'?tl.culture:mode==='strategies'?tl.strategy:tl.watchout;
   const active=`<div class="profile-copy${isUp?'':' down'}"><div class="score">${label}</div><div class="team-copy">${body}</div></div>`;
   return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
-    <div class="profile-up">
+    <div class="profile-up ${isUp?'active':'inactive'}">
       <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
       ${isUp?active:'<div style="flex:1"></div>'}
     </div>
     <div class="profile-neutral">— NEUTRAL · 5 —</div>
-    <div class="profile-down">
+    <div class="profile-down ${isUp?'inactive':'active'}">
       ${isUp?'<div style="flex:1"></div>':active}
       <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
     </div></div>`;
@@ -496,12 +498,12 @@ function showProfileInline(pi){
     const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
     const isUp=d==='UP',isDown=d==='DOWN',isN=d==='NEUTRAL';
     return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
-      <div class="profile-up">
+      <div class="profile-up ${isUp?'active':'inactive'}">
         <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
         ${isUp?`<div class="profile-copy"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
       </div>
       <div class="profile-neutral">— NEUTRAL · 5 —${isN?`&nbsp;<span style="color:${dr.color};font-size:7.5px">${p.init} · ${s}</span>`:''}</div>
-      <div class="profile-down">
+      <div class="profile-down ${isUp?'inactive':'active'}">
         ${isDown?`<div class="profile-copy down"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
         <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
       </div></div>`;
