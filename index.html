@@ -62,12 +62,18 @@ ul.pts li b{color:var(--blue)}
 .tpos-kicker{font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
 .tpos-title{font-size:27px;line-height:1.1;color:var(--blue);font-weight:900;margin-bottom:8px}
 .tpos-desc{max-width:820px;color:#4b5563;font-size:14px;margin-bottom:22px}
+.tpos-subnav{display:flex;flex-wrap:wrap;gap:7px;margin:-5px 0 20px}
+.tpos-subnav button{border:1px solid #cfd9df;border-radius:999px;background:#fff;color:var(--grey);padding:7px 12px;font:700 11px/1.1 inherit;cursor:pointer}
+.tpos-subnav button:hover,.tpos-subnav button.on{border-color:var(--blue);color:var(--blue);background:#eef6fa}
 .tpos-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tpos-tool{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:15px 16px;min-height:112px}
 .tpos-tool h3{font-size:14px;color:var(--blue);margin-bottom:5px}
 .tpos-tool p{font-size:12px;line-height:1.45;color:#4b5563}
 .tpos-status{margin-top:22px;padding:11px 14px;background:#eef6fa;border-radius:7px;font-size:12px;color:#36556a}
 .tpos-status b{color:var(--blue)}
+.tpos-slot{margin-top:18px;background:#fff;border:1px dashed #b8c7cf;border-radius:8px;padding:14px 16px;color:#52636d}
+.tpos-slot strong{display:block;color:var(--blue);font-size:12px;margin-bottom:4px}
+.tpos-slot span{font-size:12px}
 @media(max-width:860px){.tpos-tools{grid-template-columns:1fr}.tpos-work{padding:20px}.tpos-title{font-size:23px}}
 
 /* ── CULTURE BARS ── */
@@ -360,14 +366,26 @@ const TPS_EOS=[
  {key:'traction',label:'Traction',title:'Turn the plan into disciplined execution',desc:'The execution engine: quarterly Rocks, weekly meetings, owned to-dos and a cadence that keeps the Vision alive in the work.',tools:[['Rocks','90-day commitments','Three to seven measurable priorities with one accountable owner for each.'],['Meetings','Level 10 rhythm','The same day, time and agenda every week; end with owners and to-dos.'],['Review','Quarterly pulse','Review the numbers, solve the priority issues and reset the next quarter’s Rocks.']]}
 ];
 let tpsEosCurrent='vision';
+const TPS_EOS_SUBS={
+ vision:['Mission & Vision','Core Values','Core Focus / Niche','10-Year Target','3-Year Picture','1-Year Plan','Quarterly Rocks'],
+ people:['Accountability Chart','Roles & Seats','GWC','People Analyzer','Visionary + Integrator','Team Directory'],
+ data:['Scorecard','Financial Measures','Estimating Metrics','Operations Metrics','Revenue & Margin','How Money Moves'],
+ issues:['My Issues','Team Issues','Leadership Issues','IDS Queue','Issue Categories','Resolved Issues'],
+ process:['SOP Library','SOPs to Build','Estimating','Routing & Scheduling','Sales / Quote-to-Close','Crew Onboarding'],
+ traction:['90-Day Rocks','Level 10 Meetings','Meeting Pulse','To-Dos','Quarterly Review','Today → Target']
+};
+let tpsEosSub='';
 function renderTpsEos(){
  const nav=document.getElementById('tposNav'),work=document.getElementById('tposWork');
  if(!nav||!work)return;
  nav.innerHTML=TPS_EOS.map(x=>`<button class="${x.key===tpsEosCurrent?'on':''}" onclick="showTpsEos('${x.key}')">${x.label}</button>`).join('');
  const x=TPS_EOS.find(v=>v.key===tpsEosCurrent)||TPS_EOS[0];
- work.innerHTML=`<div class="tpos-kicker">TPS-OS · EOS COMPONENT ${TPS_EOS.indexOf(x)+1} OF 6</div><div class="tpos-title">${x.title}</div><p class="tpos-desc">${x.desc}</p><div class="tpos-tools">${x.tools.map(t=>`<article class="tpos-tool"><h3>${t[0]} · ${t[1]}</h3><p>${t[2]}</p></article>`).join('')}</div><div class="tpos-status"><b>Local TPS workspace:</b> this is the clean operating shell. TPS-specific records, owners, Rocks, issues and SOPs will be added here as we build them.</div>`;
+ const subs=TPS_EOS_SUBS[x.key]||[];
+ if(!subs.includes(tpsEosSub))tpsEosSub=subs[0]||'';
+ work.innerHTML=`<div class="tpos-kicker">TPS-OS · EOS COMPONENT ${TPS_EOS.indexOf(x)+1} OF 6</div><div class="tpos-title">${x.title}</div><p class="tpos-desc">${x.desc}</p><div class="tpos-subnav">${subs.map(s=>`<button class="${s===tpsEosSub?'on':''}" onclick="showTpsEosSub(${JSON.stringify(s)})">${s}</button>`).join('')}</div><div class="tpos-tools">${x.tools.map(t=>`<article class="tpos-tool"><h3>${t[0]} · ${t[1]}</h3><p>${t[2]}</p></article>`).join('')}</div><div class="tpos-slot"><strong>${tpsEosSub} · TPS workspace slot</strong><span>Ready for TPS data, owners, records and decisions. CorpsCapital-specific content was intentionally removed; this is where the corresponding TPS material will be entered.</span></div><div class="tpos-status"><b>Local TPS workspace:</b> the navigation and content slots are now established. We can populate them with TPS records as they become available, without changing the operating structure.</div>`;
 }
 function showTpsEos(key){tpsEosCurrent=key;renderTpsEos()}
+function showTpsEosSub(sub){tpsEosSub=sub;renderTpsEos()}
 
 /* ═══════════ RENDER ═══════════ */
 const dir=s=>s>=6?'UP':s<=4?'DOWN':'NEUTRAL';
