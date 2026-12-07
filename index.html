@@ -66,14 +66,20 @@ ul.pts li b{color:var(--blue)}
 /* ── TEAM MAP ── */
 #mapWrap{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
 .panel-open .slide.on .eyebrow,.panel-open .slide.on h1,.panel-open .team-intro{display:none}
-.panel-open #mapWrap .dbody{height:220px}
-.panel-open .roster{display:none}
-.panel-open .profile-up,.panel-open .profile-down{min-height:0;flex:none}
-.panel-open .profile-up.active,.panel-open .profile-down.active{height:220px}
-.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:50px}
+.panel-open #mapWrap .dbody{height:190px}
+.panel-open #mapWrap{margin-top:82px}
+.panel-open .roster{display:flex;justify-content:center;gap:6px;height:24px;margin:0;overflow:visible}
+.panel-open .rchip{padding:2px 7px 2px 3px;font-size:10px;gap:4px}
+.panel-open .rav{width:19px;height:19px;font-size:8px}.panel-open .rchip .code{font-size:9px}
+.panel-open .profile-up,.panel-open .profile-down{min-height:0;flex:none;position:relative}
+.panel-open .profile-up.active,.panel-open .profile-down.active{height:200px;background:var(--drive-bg)}
+.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:45px;background:#fff}
 .panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
+.panel-open .team-controls{position:fixed;top:52px;left:max(20px,calc(50% - 586px));right:max(20px,calc(50% - 586px));margin:0}
 .panel-open .panel-head{font-size:13px;margin-bottom:7px}
+.profile-pct{position:absolute;left:6px;top:7px;font-size:10px;font-weight:900;color:var(--drive);line-height:1}
+.profile-pct.bottom{top:7px;color:var(--drive)}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
 .dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
@@ -443,11 +449,13 @@ function teamMirrorCard(dr,tl,mode){
   const active=`<div class="profile-copy${isUp?'':' down'}"><div class="score">${label}</div><div class="team-copy">${body}</div></div>`;
   return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
     <div class="profile-up ${isUp?'active':'inactive'}">
+      <div class="profile-pct">${tl.pct.use}%</div>
       <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
       ${isUp?active:'<div style="flex:1"></div>'}
     </div>
-    <div class="profile-neutral">— NEUTRAL · 5 —</div>
+    <div class="profile-neutral">— <span style="color:#888">${tl.pct.neutral}%</span> · NEUTRAL · 5 —</div>
     <div class="profile-down ${isUp?'inactive':'active'}">
+      <div class="profile-pct bottom">${tl.pct.avoid}%</div>
       ${isUp?'<div style="flex:1"></div>':active}
       <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
     </div></div>`;
