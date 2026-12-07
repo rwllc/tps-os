@@ -75,6 +75,7 @@ ul.pts li b{color:var(--blue)}
 .panel-open .profile-up.active,.panel-open .profile-down.active{height:210px;background:var(--drive-bg)}
 .panel-open .profile-up.inactive{height:50px;background:#fff}
 .panel-open .profile-down.inactive{height:65px;background:#fff}
+.panel-open .profile-down.active{background:var(--drive-bg)!important;padding-bottom:12px}
 .panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
 .panel-open .team-controls{position:fixed;top:52px;left:max(20px,calc(50% - 586px));right:max(20px,calc(50% - 586px));margin:0}
@@ -93,6 +94,7 @@ ul.pts li b{color:var(--blue)}
 .gridline{position:absolute;left:0;right:0;height:1px;background:rgba(0,0,0,.07)}
 .tick{position:absolute;right:5px;font-size:7.5px;font-weight:700;color:rgba(0,0,0,.22);transform:translateY(-50%);line-height:1}
 .neutral-band{position:absolute;left:0;right:0;border:1.5px solid;border-radius:4px;opacity:.6}
+.pred-zone{position:absolute;left:0;right:0;opacity:.55;z-index:0}
 .neutral-label{position:absolute;left:50%;transform:translateX(-50%);font-size:7px;font-weight:900;letter-spacing:.08em;opacity:.4;text-transform:uppercase;white-space:nowrap}
 .dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;color:#fff;font-size:8px;font-weight:900;
   display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid rgba(255,255,255,.65);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.12s;z-index:2}
@@ -411,10 +413,13 @@ function drawMap(){
     TEAM.forEach((p,pi)=>{const s=p.scores[di];(groups[s]=groups[s]||[]).push(pi);});
     let dots='';
     // Keep the initials circles fully inside the track at both extremes.
-    const scorePct=s=>s===70?5:5+(9-s)/8*90;
+    // Keep the initials fully inside the compact comparison track, including score 1.
+    const scorePct=s=>s===70?5:5+(9-s)/8*84;
     for(let s=1;s<=9;s++){const top=scorePct(s);dots+=`<div class="gridline" style="top:${top}%"></div><div class="tick" style="top:${top}%">${s}</div>`;}
     const t6=scorePct(6),t4=scorePct(4),t5=scorePct(5),band=(t4-t6)*.30;
-    dots+=`<div class="neutral-band" style="top:${t5-band/2}%;height:${band}%;background:${dr.bg};border-color:${dr.color}"></div><div class="neutral-label" style="color:${dr.color};top:${t5}%">NEUTRAL</div>`;
+    const dominant=TEAM_LEVEL[dr.name].dominant;
+    const zone=dominant==='UP'?`<div class="pred-zone" style="top:0;height:50%;background:${dr.bg}"></div>`:`<div class="pred-zone" style="top:50%;height:50%;background:${dr.bg}"></div>`;
+    dots+=`${zone}<div class="neutral-band" style="top:${t5-band/2}%;height:${band}%;background:${dr.bg};border-color:${dr.color}"></div><div class="neutral-label" style="color:${dr.color};top:${t5}%">NEUTRAL</div>`;
     Object.keys(groups).forEach(sc=>{
       const s=+sc, ids=groups[sc], top=scorePct(s);
       ids.forEach((pi,k)=>{
