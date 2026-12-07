@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TPS OS · Instinctive Drives, EOS and AI · Bob Wood</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#005088; --blue-lt:#4AB5E0; --grey:#4D4D4D; --ltgrey:#E2E2E2;
+  --ink:#1a1a1a; --mut:#6b7280; --bg:#ffffff; --line:#e6e8eb;
+  --v:#005088; --a:#15803D; --c:#BE185D; --i:#B45309;
+  --tab-h:52px;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;overflow:hidden}
+
+/* ── TAB STRIP ── */
+#tabs{position:fixed;top:0;left:0;right:0;height:var(--tab-h);z-index:60;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:0 15px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.03em;
+  color:var(--mut);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:.15s;font-family:inherit}
+.tab:hover{color:var(--blue);background:#f7f9fb}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+  background:var(--ltgrey);color:var(--grey);font-size:10px;font-weight:800}
+.tab.on .n{background:var(--blue);color:#fff}
+.tab.aside{margin-left:auto;border-left:1px solid var(--line);color:var(--i)}
+.tab.aside.on{color:var(--i);border-bottom-color:var(--i)}
+.tab.aside .n{background:#FEF3C7;color:var(--i)}
+.tab.aside.on .n{background:var(--i);color:#fff}
+
+/* ── SLIDE SHELL ── */
+#stage{position:fixed;top:var(--tab-h);left:0;right:0;bottom:0;overflow-y:auto}
+.slide{display:none;min-height:100%;padding:38px 54px 88px;max-width:1280px;margin:0 auto;animation:fade .22s ease}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-bottom:9px}
+h1{font-size:clamp(26px,3.3vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.08;color:var(--blue);margin-bottom:26px}
+h2{font-size:17px;font-weight:800;color:var(--blue);margin:26px 0 11px}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:30px}
+.card{background:var(--ltgrey);border-radius:6px;padding:18px 18px 16px}
+.card .big{font-size:clamp(22px,2.6vw,34px);font-weight:900;color:var(--blue);line-height:1;letter-spacing:-.02em;margin-bottom:9px}
+.card .lbl{font-size:13px;line-height:1.4;color:#222}
+
+ul.pts{list-style:none}
+ul.pts li{font-size:clamp(15px,1.45vw,18px);line-height:1.5;margin-bottom:15px;padding-left:0}
+ul.pts li b{color:var(--blue)}
+.note{font-size:11px;color:var(--mut);margin-top:26px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* ── CULTURE BARS ── */
+.legend{display:flex;gap:20px;margin-bottom:14px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.crow{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;margin-bottom:13px}
+.cname{font-size:15px;font-weight:900;color:var(--blue);letter-spacing:.02em}
+.ctag{font-size:11px;color:var(--mut);font-weight:600}
+.ctrack{display:flex;height:46px;border-radius:4px;overflow:hidden}
+.cseg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;transition:width .7s cubic-bezier(.4,0,.2,1);width:0}
+.readit{margin-top:24px;background:#f2f7fa;border-left:4px solid var(--blue);padding:16px 20px;border-radius:0 6px 6px 0;font-size:clamp(15px,1.45vw,17px);line-height:1.5}
+.readit b{color:var(--blue)}
+
+/* ── TEAM MAP ── */
+#mapWrap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+.dcol{border:2px solid;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.dhead{padding:9px;text-align:center;color:#fff}
+.dhead .dn{font-size:12px;font-weight:900;letter-spacing:.09em}
+.dhead .dw{font-size:10px;opacity:.9;margin-top:2px}
+.dbody{position:relative;height:330px;background:linear-gradient(180deg,rgba(0,0,0,.035),transparent 45%,transparent 55%,rgba(0,0,0,.035))}
+.dmid{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #cfd4d9}
+.dmidlbl{position:absolute;right:5px;top:50%;transform:translateY(-120%);font-size:8px;color:#9aa1a8;font-weight:700;letter-spacing:.08em}
+.dot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;color:#fff;font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.15s}
+.dot:hover{transform:translate(-50%,-50%) scale(1.22);z-index:5}
+.dfoot{padding:7px;text-align:center;font-size:9px;font-weight:800;letter-spacing:.07em;color:#fff}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 13px 5px 5px;cursor:pointer;font-size:12.5px;font-weight:700;transition:.15s;background:#fff}
+.rchip:hover{border-color:var(--blue);background:#f7f9fb}
+.rav{width:24px;height:24px;border-radius:50%;color:#fff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.rchip .code{color:var(--mut);font-weight:600;font-size:11px}
+.rchip.pend{opacity:.55;cursor:default}
+
+/* ── MODAL ── */
+#modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:22px}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:12px;max-width:880px;width:100%;max-height:86vh;overflow:auto;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhead{font-size:21px;font-weight:900;margin-bottom:4px}
+.msub{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:3px 10px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#fff}
+.ntv{border:1px solid var(--line);border-radius:8px;padding:13px;margin-top:10px}
+.ntv .tag{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.12em;color:#fff;padding:2px 7px;border-radius:3px;margin-bottom:5px}
+.ntv p{font-size:13px;line-height:1.55;color:#333;margin-bottom:11px}
+.mcols{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.mclose{float:right;background:none;border:none;font-size:26px;color:var(--mut);cursor:pointer;line-height:1;margin:-6px -6px 0 0}
+
+/* ── FOOTER NAV ── */
+#foot{position:fixed;bottom:0;left:0;right:0;height:46px;background:#fff;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:60;font-size:12px;color:var(--mut)}
+#foot .brand{font-weight:800;color:var(--blue);letter-spacing:.04em}
+#foot .ctr{display:flex;align-items:center;gap:12px}
+.nb{background:var(--blue);color:#fff;border:none;border-radius:5px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.nb:disabled{background:var(--ltgrey);color:#9aa1a8;cursor:default}
+.kbd{font-size:10px;color:#9aa1a8}
+@media(max-width:860px){
+  .cards{grid-template-columns:1fr}.slide{padding:26px 20px 80px}
+  #mapWrap{grid-template-columns:repeat(2,1fr)}.mcols{grid-template-columns:1fr 1fr}
+  .crow{grid-template-columns:120px 1fr;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<nav id="tabs"></nav>
+<div id="stage"></div>
+
+<div id="modal" onclick="if(event.target===this)closeM()"><div class="mbox" id="mbox"></div></div>
+
+<div id="foot">
+  <div class="brand">TPS OS · INSTINCTIVE DRIVES</div>
+  <div class="ctr">
+    <button class="nb" id="prev" onclick="go(cur-1)">← Prev</button>
+    <span id="count"></span>
+    <button class="nb" id="next" onclick="go(cur+1)">Next →</button>
+  </div>
+  <div class="kbd">← → or space · Esc closes</div>
+</div>
+
+<script>
+/* ═══════════ DATA ═══════════ */
+const DRIVES=[
+ {name:'VERIFY',      color:'#005088',bg:'#E6EEF4',useWord:'RIGHT',   useDesc:'Get it Right',     avoidWord:'ACCEPT',  avoidDesc:'Accept as-is'},
+ {name:'AUTHENTICATE',color:'#15803D',bg:'#DCFCE7',useWord:'REAL',    useDesc:'Make it Real',     avoidWord:'IDEAL',   avoidDesc:'Make it Ideal'},
+ {name:'COMPLETE',    color:'#BE185D',bg:'#FCE7F3',useWord:'WHOLE',   useDesc:'Keep it Whole',    avoidWord:'FLEXIBLE',avoidDesc:'Keep it Flexible'},
+ {name:'IMPROVISE',   color:'#B45309',bg:'#FEF3C7',useWord:'POSSIBLE',useDesc:'Make it Possible', avoidWord:'CERTAIN', avoidDesc:'Make it Certain'}];
+
+const TEAM=[
+ {first:'Doug',   last:'Horner',   init:'DH',color:'#005088',id:'6772',scores:[6,7,7,2]},
+ {first:'Tom',    last:'Bordeaux', init:'TB',color:'#15803D',id:'7525',scores:[7,5,2,5]},
+ {first:'David',  last:'Baker',    init:'DB',color:'#BE185D',id:'8752',scores:[8,7,5,2]},
+ {first:'Jose',   last:'Bautista', init:'JB',color:'#B45309',id:'7742',scores:[7,7,4,2]},
+ {first:'Lia',    last:'Estigoy',  init:'LE',color:'#7C3AED',id:'8761',scores:[8,7,6,1]},
+ {first:'Peyton', last:'Jankelson',init:'PJ',color:'#0F766E',id:'5682',scores:[5,6,8,2]},
+ {first:'Stephen',last:'Martinez', init:'SM',color:'#C2410C',id:'8661',scores:[8,6,6,1]}];
+
+const NTV={
+ VERIFY:{
+  UP:{need:"To get it right — evidence, proper process and verification before committing. The higher the score, the stronger the pull.",
+      talent:"Quality control, catching what others miss, root-cause thinking, raising the standard.",
+      vuln:"Can stall progress chasing certainty; may read as nitpicking or hard to satisfy. Stronger at 8–9."},
+  NEUTRAL:{need:"A 5 is true centre — this drive isn't pulling either way.",
+      talent:"Can flex to whatever the situation needs without a personal stake in being right.",
+      vuln:"May not plant a flag on quality standards when someone needs to."},
+  DOWN:{need:"To accept things as they are and keep moving rather than re-examining.",
+      talent:"Decides fast, tolerates ambiguity, doesn't get stuck polishing.",
+      vuln:"May move before the facts are in, or miss detail that mattered."}},
+ AUTHENTICATE:{
+  UP:{need:"To make it real — tangible results, personal involvement, direct and literal communication.",
+      talent:"Names the critical issue and says it plainly. Cuts waste. Moves from talk to action.",
+      vuln:"Directness can land as blunt; may take over a task instead of coaching someone through it."},
+  NEUTRAL:{need:"A 5 is true centre on this drive.",
+      talent:"Can be direct or diplomatic as the moment calls for.",
+      vuln:"Others may be unsure which mode they're getting."},
+  DOWN:{need:"To make it ideal — to protect the relationship, the image and how things are received.",
+      talent:"Reads the room, softens the message, keeps people engaged.",
+      vuln:"The hard thing may go unsaid; issues surface later than they should."}},
+ COMPLETE:{
+  UP:{need:"To keep it whole — see the full picture, understand consequences, finish what's started.",
+      talent:"Coordinates moving parts, anticipates resources, keeps commitments visible, builds repeatable process.",
+      vuln:"Can make a decision heavier than it needs to be, or protect a plan past its usefulness."},
+  NEUTRAL:{need:"A 5 is true centre on this drive.",
+      talent:"Can close things out or leave them open without discomfort either way.",
+      vuln:"May not be the one who insists the loop gets closed."},
+  DOWN:{need:"To keep it flexible — stay unencumbered, keep options open, avoid being boxed in.",
+      talent:"Travels light, changes direction easily, won't over-engineer.",
+      vuln:"Loose ends and handoffs; detail may be left for someone else to catch."}},
+ IMPROVISE:{
+  UP:{need:"To make it possible — variety, opportunity, momentum, room to invent.",
+      talent:"Spots the opening, creates energy, finds a way when the path isn't obvious.",
+      vuln:"May commit before it's thought through, or lose interest once it's routine."},
+  NEUTRAL:{need:"A 5 is true centre on this drive.",
+      talent:"Can improvise when needed without needing the stimulation.",
+      vuln:"Won't naturally be the one pushing for the bolder option."},
+  DOWN:{need:"To make it certain — solid ground, time to prepare, confidence before committing.",
+      talent:"Spots the risk others miss, builds durable foundations, delivers quality that speaks for itself.",
+      vuln:"Can dismiss a good idea that arrives with enthusiasm and incomplete information."}}};
+
+const PENDING={first:'CJ',last:'',init:'CJ',color:'#9aa1a8'};
+
+/* ═══════════ SLIDES ═══════════ */
+const cards=a=>`<div class="cards">${a.map(c=>`<div class="card"><div class="big">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join('')}</div>`;
+const pts=a=>`<ul class="pts">${a.map(p=>`<li><b>${p[0]}</b> ${p[1]}</li>`).join('')}</ul>`;
+
+const SLIDES=[
+{tab:'Open',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:"Why I'm here, and how I work",body:
+ cards([['I.D.','Instinctive Drives — how each of you is built to perform'],
+        ['EOS','The operating system, from <i>Traction</i> and <i>Rocket Fuel</i>'],
+        ['AI','Built into the process, not bolted on']])+
+ pts([["Coaching and advisory, not a seminar.","I work alongside a leadership team for a year, not a day. You keep the system after I'm gone."],
+      ["I've sat in your seat.","I helped grow a company from $6M to $25M over ten years as the integrator. I know what breaks at $5M, $9M and $20M."],
+      ["Today is three things.","How this team is wired. The operating system we'll run on. And where AI earns its keep in 2027."]])+
+ `<div class="note">Bob Wood · Robert Wood LLC · coaching, advisory, executive recruiting</div>`},
+
+{tab:'What I.D. is',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'What Instinctive Drives measures',body:
+ cards([['Not who','It doesn\'t measure personality or character'],
+        ['Not how good','It doesn\'t measure skill or intelligence'],
+        ['How you\'re built','It measures where your energy comes from']])+
+ pts([["Four drives, and every one is a strength.","Verify, Authenticate, Complete, Improvise. There is no good or bad score and no profile better than another."],
+      ["Working with your drives energizes you.","Working against them drains you — and that is what burnout, friction and turnover usually are underneath."],
+      ["Seven of eight leaders completed it.","CJ's assessment is pending and we'll add him when he's back."]])},
+
+{tab:'Culture',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'Your team culture, in four drives',body:
+ `<div class="legend">
+    <span><i class="sw" style="background:#005088"></i>USE</span>
+    <span><i class="sw" style="background:#B5BDC4"></i>NEUTRAL</span>
+    <span><i class="sw" style="background:#4AB5E0"></i>AVOID</span></div>
+  <div id="bars"></div>
+  <div class="readit"><b>Read it this way:</b> 86% of this team is driven to get it right and to take ownership. 86% instinctively avoids improvising. That combination is why TPS delivers — and it's also the one thing to watch as you grow 36% next year.</div>
+  <div class="note">Source: I.D. Culture Chart, Total Property Services · 7 of 8 leaders assessed · computed from individual I.D. scores</div>`},
+
+{tab:'Talents',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'What this culture is great at',body:
+ cards([['86%','Use Verify — drives excellence'],['86%','Use Authenticate — drives action'],['57%','Use Complete — drives reliable delivery']])+
+ pts([["Analytical excellence.","You gather evidence, find root causes and raise the standard. You ask what we know and how we know it before you commit."],
+      ["Ownership and action.","You name the critical issue, say it plainly and move. Verify plus Authenticate is rare — you can both diagnose the problem and mobilize on it."],
+      ["Reliable delivery.","You see the whole picture, coordinate the moving parts and keep commitments visible. This is why customers renew at 90–95%."],
+      ["Risk awareness.","You protect quality, capacity and reputation. When a preventable mistake is expensive, this team is exceptional."]])},
+
+{tab:'Watch-outs',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'What to watch for as you grow',body:
+ cards([['Analysis','can become a prerequisite for movement'],['Directness','can land as bluntness, or as takeover'],['0%','Use Improvise — the real blind spot']])+
+ pts([["Deciding late.","Verify may keep asking for data after you already have enough. The risk isn't being wrong — it's being right after the opportunity closed."],
+      ["Solving instead of coaching.","A strong ownership instinct makes people jump in and fix it. That limits the ownership and learning of the person you jumped in front of."],
+      ["Protecting the plan too long.","Complete can make a decision heavier than it needs to be, or resist revisiting an assumption because of downstream effects."],
+      ["Dismissing the idea too early.","With nobody driven to improvise, a good idea that arrives with enthusiasm and incomplete information can get killed before it's tested."]])},
+
+{tab:'Use it',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'How we use this, starting tomorrow',body:
+ pts([["Set a decision threshold.","Agree in advance what evidence is enough, so Verify doesn't become an endless loop."],
+      ["Separate exploring from committing.","Give an idea a short, protected discovery window before it's judged like a final proposal."],
+      ["Make experiments safe and small.","Name an owner, a time limit, a cost limit, a success measure and a stop rule. Then a 'no' is cheap."],
+      ["Appoint a possibility advocate.","On every major decision, someone asks what opportunity we're missing by protecting against risk."],
+      ["Say the issue, then check the landing.","Clarity of intent isn't the same as clarity of impact."],
+      ["Protect dissent.","Ask what we're not seeing before you close the decision — strong conviction can keep quieter ideas hidden."]])},
+
+{tab:'Discussion',eyebrow:'1:25 · INSTINCTIVE DRIVES · TEAM DISCUSSION',h1:'Your turn: 15 minutes',body:
+ cards([['1','Where does this feel true?'],['2','Where does it cost us?'],['3','What do we change?']])+
+ pts([["Does this sound like us?","Where did you recognize the team in that chart — and where did it miss?"],
+      ["Name a real example.","A time we got it right because of how we're wired. And a time it slowed us down or cost us a deal."],
+      ["Where is the 36% at risk?","Going from $3.98M to $5.41M needs decisions made faster than we made them in 2026. Which decision is sitting still right now?"],
+      ["What would you need?","From Doug, from Tom, from this group — to work with your drives instead of against them next year."]])},
+
+{tab:'EOS',eyebrow:'1:40 · EOS · BOB WOOD',h1:'The operating system: EOS',body:
+ cards([['6','Key components of the business'],['90','Day Rocks — what we actually commit to'],['1','Weekly meeting that runs the company']])+
+ pts([["Vision, People, Data, Issues, Process, Traction.","Six components. Most companies are strong in two or three. Growth exposes the rest."],
+      ["Visionary and Integrator.","From <i>Rocket Fuel</i>: one person generates direction and opportunity, the other makes it real and holds the team accountable. Both seats must be filled — and filled by the right wiring."],
+      ["Right people, right seats.","The accountability chart defines the seat before it names the person. We'll do that exercise together."],
+      ["Why it fits this team.","EOS runs on data, discipline and clear ownership. That is exactly what an 86% Verify / 86% Authenticate culture is built for."]])},
+
+{tab:'AI in 2027',eyebrow:'1:40 · AI AND AUTOMATION · BOB WOOD',h1:'Where AI earns its keep in 2027',body:
+ cards([['Scorecard','A few numbers, automatically, every Monday'],['Process','SOPs captured from the people who do the work'],['Speed',"Quotes and follow-up that don't go cold"]])+
+ pts([["Start where the data already lives.","Aspire already tracks the quote lifecycle, labor against estimate and margin by account. We read what's there before we build anything new."],
+      ["Automate the follow-up, not the judgment.","A daily brief on which proposals are aging and which accounts have never been asked about a second service. People still decide."],
+      ["Capture the process from the experts.","We record how the work is actually done, and AI drafts the SOP. Doug's knowledge becomes the company's, not just Doug's."],
+      ["The TPS OS.","One place that holds the plan, the scorecard, the accountability chart and the process library. You're looking at the first screen of it right now."]])},
+
+{tab:'Team Map',aside:true,eyebrow:'REFERENCE · NOT IN THE MAIN FLOW',h1:'The team map',body:
+ `<p style="font-size:16px;color:#444;margin-bottom:18px;max-width:900px">Every leader plotted on all four drives. Click any dot for what that score means, or any name for the full profile. <b style="color:var(--blue)">Scores above 6 pull up, below 4 pull down, 5 is true centre.</b></p>
+  <div id="mapWrap"></div>
+  <div class="roster" id="roster"></div>
+  <div class="note">Instinctive Drives® · I.D. System™ · 7 of 8 TPS leaders assessed</div>`}
+];
+
+/* ═══════════ RENDER ═══════════ */
+const dir=s=>s>=6?'UP':s<=4?'DOWN':'NEUTRAL';
+const intensity=s=>(s===9||s===1)?'very strong':(s===8||s===2)?'strong':(s===7||s===3)?'moderate':(s===6||s===4)?'light':'neutral';
+const stage=document.getElementById('stage'),tabs=document.getElementById('tabs');
+let cur=0;
+
+SLIDES.forEach((s,i)=>{
+  const d=document.createElement('section');
+  d.className='slide'; d.id='sl'+i;
+  d.innerHTML=`<div class="eyebrow">${s.eyebrow}</div><h1>${s.h1}</h1>${s.body}`;
+  stage.appendChild(d);
+  const b=document.createElement('button');
+  b.className='tab'+(s.aside?' aside':''); b.onclick=()=>go(i);
+  b.innerHTML=`<span class="n">${s.aside?'★':i+1}</span>${s.tab}`;
+  tabs.appendChild(b);
+});
+
+function go(i){
+  if(i<0||i>=SLIDES.length)return;
+  cur=i;
+  document.querySelectorAll('.slide').forEach((s,n)=>s.classList.toggle('on',n===i));
+  document.querySelectorAll('.tab').forEach((t,n)=>t.classList.toggle('on',n===i));
+  document.getElementById('prev').disabled=i===0;
+  document.getElementById('next').disabled=i===SLIDES.length-1;
+  document.getElementById('count').textContent=`${i+1} / ${SLIDES.length}`;
+  stage.scrollTop=0;
+  tabs.children[i].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  if(SLIDES[i].tab==='Culture')drawBars();
+}
+
+/* culture bars */
+const CULT=[['VERIFY',86,14,0,'Drives excellence'],['AUTHENTICATE',86,14,0,'Drives action'],
+            ['COMPLETE',57,14,29,'Drives order'],['IMPROVISE',0,14,86,'Drives substance']];
+let barsDrawn=false;
+function drawBars(){
+  const host=document.getElementById('bars');
+  if(!host)return;
+  if(!barsDrawn){
+    host.innerHTML=CULT.map(([n,u,ne,a,t])=>`
+      <div class="crow"><div><div class="cname">${n}</div><div class="ctag">${t}</div></div>
+      <div class="ctrack">
+        ${u?`<div class="cseg" data-w="${u}" style="background:#005088">${u}%</div>`:''}
+        ${ne?`<div class="cseg" data-w="${ne}" style="background:#B5BDC4">${ne}%</div>`:''}
+        ${a?`<div class="cseg" data-w="${a}" style="background:#4AB5E0">${a}%</div>`:''}
+      </div></div>`).join('');
+    barsDrawn=true;
+  }
+  host.querySelectorAll('.cseg').forEach(s=>s.style.width='0');
+  requestAnimationFrame(()=>setTimeout(()=>host.querySelectorAll('.cseg').forEach(s=>s.style.width=s.dataset.w+'%'),40));
+}
+
+/* team map */
+function drawMap(){
+  const host=document.getElementById('mapWrap');
+  host.innerHTML=DRIVES.map((dr,di)=>{
+    const groups={};
+    TEAM.forEach((p,pi)=>{const s=p.scores[di];(groups[s]=groups[s]||[]).push(pi);});
+    let dots='';
+    Object.keys(groups).forEach(sc=>{
+      const s=+sc, ids=groups[sc], top=(9-s)/8*88+6;
+      ids.forEach((pi,k)=>{
+        const p=TEAM[pi], left=ids.length===1?50:50+(k-(ids.length-1)/2)*26;
+        dots+=`<div class="dot" style="top:${top}%;left:${left}%;background:${p.color}" title="${p.first} · ${s}" onclick="insight(${pi},${di})">${p.init}</div>`;
+      });
+    });
+    return `<div class="dcol" style="border-color:${dr.color}">
+      <div class="dhead" style="background:${dr.color}">
+        <div class="dn">${dr.name}</div><div class="dw">↑ ${dr.useWord} — ${dr.useDesc}</div></div>
+      <div class="dbody" style="background:${dr.bg}">
+        <div class="dmid"></div><div class="dmidlbl">5 · NEUTRAL</div>${dots}</div>
+      <div class="dfoot" style="background:${dr.color}">↓ ${dr.avoidWord} — ${dr.avoidDesc}</div></div>`;
+  }).join('');
+  document.getElementById('roster').innerHTML=
+    TEAM.map((p,i)=>`<div class="rchip" onclick="profile(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} ${p.last} <span class="code">${p.id}</span></div>`).join('')
+    +`<div class="rchip pend"><span class="rav" style="background:${PENDING.color}">CJ</span>CJ <span class="code">pending</span></div>`;
+}
+
+function chip(s,c){const d=dir(s);
+  return `<span class="pill" style="background:${d==='UP'?c:d==='DOWN'?'#6B7280':'#9CA3AF'}">${d==='UP'?'↑ UP':d==='DOWN'?'↓ DOWN':'~ NEUTRAL'} · ${s} · ${intensity(s)}</span>`;}
+
+function ntvHTML(n){return `<div class="ntv">
+  <span class="tag" style="background:#005088">NEED</span><p>${n.need}</p>
+  <span class="tag" style="background:#15803D">TALENT</span><p>${n.talent}</p>
+  <span class="tag" style="background:#B45309">VULNERABILITY</span><p style="margin-bottom:0">${n.vuln}</p></div>`;}
+
+function insight(pi,di){
+  const p=TEAM[pi],dr=DRIVES[di],s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
+  const w=d==='UP'?`↑ ${dr.useWord} — ${dr.useDesc}`:d==='DOWN'?`↓ ${dr.avoidWord} — ${dr.avoidDesc}`:'~ Neutral';
+  openM(`<button class="mclose" onclick="closeM()">×</button>
+    <div class="mhead" style="color:${p.color}">${p.first} ${p.last}</div>
+    <div class="msub"><span class="pill" style="background:${dr.color}">${dr.name}</span>${chip(s,dr.color)}</div>
+    <div style="font-size:14px;font-weight:800;color:${dr.color};margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #f0f0f0">${w}</div>
+    ${ntvHTML(n)}`);
+}
+function profile(pi){
+  const p=TEAM[pi];
+  const cols=DRIVES.map((dr,di)=>{const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
+    return `<div style="border:2px solid ${dr.color};border-radius:9px;overflow:hidden">
+      <div style="background:${dr.color};color:#fff;padding:7px;text-align:center">
+        <div style="font-size:10.5px;font-weight:900;letter-spacing:.08em">${dr.name}</div>
+        <div style="font-size:19px;font-weight:900;margin-top:1px">${s}</div>
+        <div style="font-size:9px;opacity:.9">${d} · ${intensity(s)}</div></div>
+      <div style="padding:9px;background:${dr.bg}">${ntvHTML(n).replace('class="ntv"','class="ntv" style="background:#fff"')}</div></div>`;}).join('');
+  openM(`<button class="mclose" onclick="closeM()">×</button>
+    <div class="mhead" style="color:${p.color}">${p.first} ${p.last}</div>
+    <div class="msub"><span style="font-size:13px;color:#6b7280">I.D. <b style="color:${p.color};font-size:16px">${p.id}</b> · Verify ${p.scores[0]} · Authenticate ${p.scores[1]} · Complete ${p.scores[2]} · Improvise ${p.scores[3]}</span></div>
+    <div class="mcols">${cols}</div>`);
+}
+function openM(h){document.getElementById('mbox').innerHTML=h;document.getElementById('modal').classList.add('on');}
+function closeM(){document.getElementById('modal').classList.remove('on');}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeM();return;}
+  if(document.getElementById('modal').classList.contains('on'))return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  if(e.key==='Home')go(0);
+});
+
+drawMap(); go(0);
+</script>
+</body>
+</html>
