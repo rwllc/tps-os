@@ -55,19 +55,22 @@ ul.pts li b{color:var(--blue)}
 .discussion-page{max-width:1180px}
 .discussion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}
 .discussion-card{min-height:420px;padding:28px 28px 24px;border:1px solid #d8dee3;border-top:7px solid var(--blue);border-radius:10px;background:#f7f9fb;box-shadow:0 5px 18px rgba(0,40,70,.06)}
-.discussion-card:nth-child(2){border-top-color:var(--i)}
-.discussion-card:nth-child(3){border-top-color:var(--a)}
+.discussion-card:nth-child(2),.discussion-card:nth-child(3){border-top-color:var(--blue)}
 .discussion-card .num{font-size:clamp(48px,6vw,76px);font-weight:950;line-height:.85;color:var(--blue);letter-spacing:-.07em;margin-bottom:24px}
-.discussion-card:nth-child(2) .num{color:var(--i)}
-.discussion-card:nth-child(3) .num{color:var(--a)}
+.discussion-card:nth-child(2) .num,.discussion-card:nth-child(3) .num{color:var(--blue)}
 .discussion-card h2{font-size:clamp(23px,2.4vw,34px);line-height:1.08;color:var(--ink);margin:0 0 24px;letter-spacing:-.03em}
 .discussion-card ul{margin:0;padding-left:22px}
 .discussion-card li{font-size:clamp(17px,1.55vw,22px);line-height:1.35;margin:0 0 21px;color:#252a2f}
 .discussion-card li::marker{color:var(--blue);font-weight:900}
-.discussion-card:nth-child(2) li::marker{color:var(--i)}
-.discussion-card:nth-child(3) li::marker{color:var(--a)}
+.discussion-card:nth-child(2) li::marker,.discussion-card:nth-child(3) li::marker{color:var(--blue)}
 .discussion-close{margin-top:24px;font-size:clamp(16px,1.5vw,20px);font-weight:700;color:var(--mut)}
 @media(max-width:900px){.discussion-grid{grid-template-columns:1fr}.discussion-card{min-height:0}.discussion-card li{font-size:18px}}
+
+/* ── LARGE NUMBERED PRESENTATION POINTS ── */
+.numbered-pts{list-style:none;counter-reset:useit;margin:0;padding:0}
+.numbered-pts li{counter-increment:useit;display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start;font-size:clamp(19px,1.8vw,25px);line-height:1.38;margin:0 0 25px}
+.numbered-pts li::before{content:counter(useit);display:flex;align-items:center;justify-content:center;width:39px;height:39px;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;font-weight:900;line-height:1}
+.numbered-pts li b{color:var(--blue);display:block;margin-bottom:3px}
 
 /* ── TPS-OS / EOS WORKSPACE ── */
 .tpos-shell{border:1px solid var(--line);border-radius:12px;background:#f8fafb;overflow:hidden;margin-top:4px}
@@ -327,6 +330,7 @@ let curTeamView='culture';
 /* ═══════════ SLIDES ═══════════ */
 const cards=a=>`<div class="cards">${a.map(c=>`<div class="card"><div class="big">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join('')}</div>`;
 const pts=a=>`<ul class="pts">${a.map(p=>`<li><b>${p[0]}</b> ${p[1]}</li>`).join('')}</ul>`;
+const numberedPts=a=>`<ol class="numbered-pts">${a.map(p=>`<li><div><b>${p[0]}</b>${p[1]}</div></li>`).join('')}</ol>`;
 
 const SLIDES=[
 {tab:'Intro',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:"Why I'm here, and how I work",body:
@@ -367,8 +371,8 @@ const SLIDES=[
    </ul></section>
  </div><p class="discussion-close">Talk to the chart. Be specific. Use real examples.</p></div>`},
 
-{tab:'Use It',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'How we use this, starting tomorrow',body:
- pts([["Set a decision threshold.","Agree in advance what evidence is enough, so Verify doesn't become an endless loop."],
+{tab:'Use It',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'How We Use This Starting Today',body:
+ numberedPts([["Set a decision threshold.","Agree in advance what evidence is enough, so Verify doesn't become an endless loop."],
       ["Separate exploring from committing.","Give an idea a short, protected discovery window before it's judged like a final proposal."],
       ["Make experiments safe and small.","Name an owner, a time limit, a cost limit, a success measure and a stop rule. Then a 'no' is cheap."],
       ["Appoint a possibility advocate.","On every major decision, someone asks what opportunity we're missing by protecting against risk."],
