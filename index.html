@@ -95,6 +95,7 @@ ul.pts li b{color:var(--blue)}
 .ntv p{font-size:13px;line-height:1.55;color:#333;margin-bottom:11px}
 .ntv p:last-child{margin-bottom:0}
 .mcols{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.drive-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .profile-drive{border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .profile-up{background:var(--drive-bg);padding:10px 9px 8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;min-height:180px}
 .profile-down{background:#f9f9f9;padding:8px 9px 10px;display:flex;flex-direction:column;min-height:180px;border-radius:0 0 10px 10px}
@@ -111,6 +112,7 @@ ul.pts li b{color:var(--blue)}
 .profile-headline .desc{font-size:7.5px;color:#777;font-style:italic;margin-top:3px}
 .profile-direction{text-align:center;margin-top:8px}.profile-direction .desc{font-size:7.5px;color:#c0c0c0;font-style:italic;margin-bottom:3px}
 .profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
+.team-copy{font-size:8.5px;line-height:1.5;color:#333}
 .vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
 .vtab:hover{border-color:var(--blue);color:var(--blue)}
@@ -133,7 +135,15 @@ ul.pts li b{color:var(--blue)}
 .kbd{font-size:10px;color:#9aa1a8}
 @media(max-width:860px){
   .cards{grid-template-columns:1fr}.slide{padding:26px 20px 80px}
-  #mapWrap{display:grid;grid-template-columns:repeat(2,1fr)}.mcols{grid-template-columns:1fr 1fr}
+  #mapWrap{display:grid;grid-template-columns:repeat(2,1fr)}
+  .drive-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .profile-up{padding:6px 4px 5px;min-height:150px}.profile-down{padding:5px 4px 6px;min-height:150px}
+  .profile-neutral{font-size:5px;padding:3px 1px;letter-spacing:.04em}
+  .profile-headline{margin-bottom:5px}.profile-headline .pill,.profile-direction .pill{font-size:6px;padding:2px 3px;letter-spacing:0}
+  .profile-headline .desc,.profile-direction .desc{font-size:5px}.profile-copy{padding:4px 3px;border-left-width:2px}
+  .profile-copy .score{font-size:6px;margin-bottom:3px}.profile-ntv{font-size:6px;line-height:1.3}.profile-ntv div{margin-bottom:3px}
+  .profile-ntv .tag{font-size:4.5px;padding:1px 2px;letter-spacing:.05em}.team-copy{font-size:6px;line-height:1.3}
+  .profile-direction{margin-top:4px}
   .crow{grid-template-columns:120px 1fr;gap:10px}
 }
 </style>
@@ -415,6 +425,23 @@ function teamViewCard(dr,sub,body){
     <div style="padding:13px;font-size:12.5px;line-height:1.55;color:#333;background:#fff">${body}</div></div>`;
 }
 
+function teamMirrorCard(dr,tl,mode){
+  const isUp=tl.dominant==='UP';
+  const label=mode==='culture'?'TEAM CULTURE':mode==='strategies'?'LEADERSHIP STRATEGY':'WATCH OUT FOR';
+  const body=mode==='culture'?tl.culture:mode==='strategies'?tl.strategy:tl.watchout;
+  const active=`<div class="profile-copy${isUp?'':' down'}"><div class="score">${label}</div><div class="team-copy">${body}</div></div>`;
+  return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
+    <div class="profile-up">
+      <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
+      ${isUp?active:'<div style="flex:1"></div>'}
+    </div>
+    <div class="profile-neutral">— NEUTRAL · 5 —</div>
+    <div class="profile-down">
+      ${isUp?'<div style="flex:1"></div>':active}
+      <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
+    </div></div>`;
+}
+
 function ntvHTML(n){return `<div class="ntv">
   <span class="tag" style="background:#005088">NEED</span><p>${n.need}</p>
   <span class="tag" style="background:#15803D">TALENT</span><p>${n.talent}</p>
@@ -427,12 +454,10 @@ function showTeamView(mode){
   const label=mode==='culture'?'Team Culture, by Drive':mode==='strategies'?'Leadership Strategies, by Drive':'What to Watch For, by Drive';
   const cards=DRIVES.map(dr=>{
     const tl=TEAM_LEVEL[dr.name];
-    const sub=mode==='culture'?pctLine(tl.pct):(tl.dominant==='UP'?`&uarr; ${dr.useWord} dominant`:`&darr; ${dr.avoidWord} dominant`);
-    const body=mode==='culture'?tl.culture:mode==='strategies'?tl.strategy:tl.watchout;
-    return teamViewCard(dr,sub,body);
+    return teamMirrorCard(dr,tl,mode);
   }).join('');
   const panel=document.getElementById('teamPanel');
-  panel.innerHTML=`<div class="panel-head">${label}</div><div class="mcols">${cards}</div>`;
+  panel.innerHTML=`<div class="panel-head">${label}</div><div class="mcols drive-grid">${cards}</div>`;
   panel.classList.add('on');
 }
 
@@ -463,7 +488,7 @@ function showProfileInline(pi){
   panel.innerHTML=`<div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
       <span style="color:${p.color}">${p.first} ${p.last} &mdash; Full Profile <span style="font-weight:600;color:#9aa1a8;font-size:12px">I.D. ${p.id}</span></span>
       <button class="pclose" onclick="showTeamView(curTeamView)">&larr; Back to team view</button></div>
-    <div class="mcols">${cols}</div>`;
+    <div class="mcols drive-grid">${cols}</div>`;
   panel.classList.add('on');
 }
 
