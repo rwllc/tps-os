@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPS-OS · EOS Working Documents</title>
+  <style>
+    :root {
+      --black: #0b0e13;
+      --panel: #121723;
+      --panel2: #171d2b;
+      --gold: #c79a3b;
+      --gold-bright: #f0d49a;
+      --gold-line: #8a6c2c;
+      --ink: #e9edf2;
+      --soft: #9fb0c0;
+      --muted: #6f7d8c;
+      --line: #2a3445;
+      --green: #3a8f63;
+      --red: #b9554f;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ---- HEADER ---- */
+    .header {
+      background: rgba(11,14,19,.97);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: #fff; }
+    .brand span { color: var(--gold); }
+    .header-meta { color: var(--muted); font-size: 12px; margin-top: 1px; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .save-status { color: #7fd6a6; font-size: 12px; font-weight: 600; opacity: 0; transition: opacity .3s; }
+    .save-status.show { opacity: 1; }
+
+    /* ---- TABS ---- */
+    .tabs {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      padding: 0 20px;
+      gap: 2px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: color .15s, border-color .15s;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold); }
+
+    /* ---- PANES ---- */
+    .pane { display: none; max-width: 1180px; margin: 0 auto; padding: 28px 22px 80px; }
+    .pane.active { display: block; }
+
+    /* ---- SECTION HEADERS ---- */
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 36px 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-header:first-of-type { margin-top: 0; }
+    .section-icon { font-size: 20px; margin-top: 2px; }
+    .section-title { font-size: 18px; font-weight: 700; color: #fff; }
+    .section-desc { color: var(--soft); font-size: 13px; margin-top: 2px; }
+
+    /* ---- CARDS ---- */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--gold-line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin: 0 0 4px;
+    }
+    .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 14px; line-height: 1.5; }
+
+    /* ---- FORMS ---- */
+    label {
+      display: block;
+      color: var(--soft);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin: 14px 0 5px;
+    }
+    label:first-child { margin-top: 0; }
+    textarea, input[type="text"], input[type="date"], select {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      width: 100%;
+      resize: vertical;
+      transition: border-color .15s;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold-line);
+    }
+    textarea { min-height: 72px; }
+    select option { background: var(--panel2); }
+
+    /* ---- BUTTONS ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { color: #fff; border-color: var(--gold-line); }
+    .btn.gold { background: var(--gold); color: #1a1300; border-color: var(--gold); }
+    .btn.gold:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+    .btn.sm { padding: 4px 10px; font-size: 12px; }
+    .btn.danger:hover { color: #e88; border-color: var(--red); }
+
+    /* ---- GRID ---- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ---- TABLES ---- */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 480px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--gold-bright); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+    td textarea, td input, td select { margin: 0; font-size: 13px; padding: 6px 9px; }
+    td textarea { min-height: 50px; resize: vertical; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ---- TOOLBAR ---- */
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .toolbar .spacer { flex: 1; }
+
+    /* ---- CALLOUT ---- */
+    .callout {
+      background: #15233a;
+      border: 1px solid #294063;
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin: 14px 0 2px;
+      color: #dbe4ef;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .callout strong { color: var(--gold-bright); }
+
+    /* ---- AGENDA ---- */
+    .page-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .page-sub { color: var(--soft); font-size: 14px; margin-bottom: 24px; }
+    .day-header {
+      background: linear-gradient(135deg, var(--panel), var(--panel2));
+      border: 1px solid var(--gold-line);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin: 24px 0 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .day-name { font-size: 20px; font-weight: 800; color: #fff; }
+    .day-date { color: var(--gold); font-size: 14px; font-weight: 600; }
+    .day-who { color: var(--soft); font-size: 13px; margin-left: auto; }
+    .agenda-group {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px 18px 10px;
+      margin-bottom: 6px;
+    }
+    .agenda-block {
+      display: flex;
+      gap: 18px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(42,52,69,.4);
+      align-items: flex-start;
+    }
+    .agenda-block:last-child { border-bottom: none; }
+    .time { color: var(--gold); font-size: 12px; font-weight: 700; min-width: 72px; padding-top: 2px; white-space: nowrap; }
+    .session-title { color: var(--ink); font-weight: 600; font-size: 14px; }
+    .session-desc { color: var(--soft); font-size: 12px; margin-top: 3px; line-height: 1.5; }
+    .session-break { color: var(--muted); font-style: italic; font-size: 13px; }
+
+    /* ---- ISSUES ---- */
+    .iss-num { color: var(--muted); font-size: 12px; padding-top: 12px !important; min-width: 24px; }
+
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center;
+      padding: 20px 22px 40px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+    }
+
+    @media print {
+      .header, .tabs, .btn, .toolbar { display: none !important; }
+      .pane { display: block !important; padding: 0; }
+      body { background: #fff; color: #111; }
+      .card { background: #f8f8f8; border-color: #tps; }
+    }
+
+    /* ---- ROCKET FUEL TAB ---- */
+    .rf-hero {
+      background: linear-gradient(135deg, #121723 0%, #1a2436 100%);
+      border: 1px solid var(--gold-line);
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-bottom: 32px;
+    }
+    .rf-hero h2 { margin: 0 0 8px; font-size: 22px; color: #fff; border: none; padding: 0; }
+    .rf-hero p { margin: 0; color: var(--soft); line-height: 1.65; }
+    .rf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    @media (max-width: 680px) { .rf-cols { grid-template-columns: 1fr; } }
+    .rf-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px 24px;
+    }
+    .rf-card.visionary { border-top: 3px solid #4a90d9; }
+    .rf-card.integrator { border-top: 3px solid var(--gold); }
+    .rf-card h3 { margin: 0 0 4px; font-size: 16px; color: #fff; }
+    .rf-card .rf-role { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 14px; }
+    .rf-card.visionary .rf-role { color: #4a90d9; }
+    .rf-card.integrator .rf-role { color: var(--gold); }
+    .rf-card ul { margin: 0; padding-left: 18px; }
+    .rf-card ul li { margin-bottom: 5px; color: var(--ink); font-size: 13px; line-height: 1.55; }
+    .rf-card .rf-blind { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .rf-card .rf-blind-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .rf-rule {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .rf-rule-num {
+      background: var(--gold);
+      color: #0b0e13;
+      font-weight: 800;
+      font-size: 15px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .rf-rule-body h4 { margin: 0 0 4px; font-size: 14px; color: var(--gold-bright); font-weight: 700; }
+    .rf-rule-body p { margin: 0; font-size: 13px; color: var(--soft); line-height: 1.55; }
+    .rf-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: 700;
+      margin: 36px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rf-vine {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .rf-vine h4 { margin: 0 0 8px; color: var(--gold-bright); font-size: 15px; }
+    .rf-vine p { margin: 0 0 10px; color: var(--soft); font-size: 13px; line-height: 1.6; }
+    .rf-vine p:last-child { margin: 0; }
+    .rf-spm {
+      background: var(--panel);
+      border: 1px solid var(--gold-line);
+      border-radius: 8px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+    .rf-spm h4 { margin: 0 0 10px; color: #fff; font-size: 15px; }
+    .rf-spm ol { margin: 0; padding-left: 20px; }
+    .rf-spm ol li { margin-bottom: 6px; color: var(--ink); font-size: 13px; }
+    .rf-spm ol li strong { color: var(--gold-bright); }
+    .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    @media (max-width: 680px) { .video-grid { grid-template-columns: 1fr; } }
+    .video-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .video-wrap .video-embed { position: relative; padding-bottom: 56.25%; height: 0; }
+    .video-wrap .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .video-wrap .video-label { padding: 10px 14px; font-size: 12px; color: var(--soft); font-weight: 600; border-top: 1px solid var(--line); }
+    .video-row { display: flex; gap: 20px; align-items: stretch; margin-bottom: 20px; }
+    @media (max-width: 680px) { .video-row { flex-direction: column; } }
+    .video-row .video-wrap { flex: 0 0 420px; max-width: 420px; margin-bottom: 0; }
+    @media (max-width: 680px) { .video-row .video-wrap { flex: 1 1 auto; max-width: none; } }
+    .video-tool { flex: 1 1 auto; background: rgba(199,154,59,.08); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; }
+    .video-tool h5 { margin: 0 0 8px; font-size: 13px; color: var(--gold-bright); }
+    .video-tool p { margin: 0 0 14px; font-size: 12px; color: var(--soft); line-height: 1.6; }
+    .video-tool a.tool-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #1a1f2b; background: var(--gold-bright); padding: 9px 14px; border-radius: 6px; text-decoration: none; width: fit-content; }
+    .video-tool a.tool-link:hover { opacity: .88; }
+    .pdf-modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(10,13,20,.82);
+      z-index: 999; align-items: center; justify-content: center; padding: 24px;
+    }
+    .pdf-modal-overlay.open { display: flex; }
+    .pdf-modal {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      width: min(900px, 100%); height: min(85vh, 1000px); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pdf-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+    .pdf-modal-head span { font-size: 13px; font-weight: 700; color: #fff; }
+    .pdf-modal-head button { background: none; border: 1px solid var(--line); color: var(--soft); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .pdf-modal-head button:hover { color: #fff; border-color: var(--gold); }
+    .pdf-modal iframe { flex: 1 1 auto; width: 100%; border: none; }
+    .eos-intro { font-size: 14px; color: var(--soft); line-height: 1.7; max-width: 760px; margin: 0 0 28px; }
+    .eos-component {
+      background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold);
+      border-radius: 0 10px 10px 0; padding: 22px 26px; margin-bottom: 18px;
+    }
+    .eos-component-num { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 4px; }
+    .eos-component h3 { margin: 0 0 8px; font-size: 19px; color: #fff; font-weight: 900; }
+    .eos-component p { margin: 0 0 16px; font-size: 13px; color: var(--soft); line-height: 1.65; max-width: 640px; }
+    .eos-tool-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .eos-tool-btn {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+      color: var(--ink); background: var(--panel2); border: 1px solid var(--line);
+      padding: 9px 14px; border-radius: 6px; cursor: pointer; text-decoration: none;
+    }
+    .eos-tool-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .eos-tool-btn .ico { font-size: 13px; }
+    .eos-xref { margin-top: 6px; font-size: 12px; color: var(--muted); font-style: italic; }
+    .rf-reflect {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+    }
+    .rf-reflect h4 { margin: 0 0 14px; color: var(--gold-bright); font-size: 15px; }
+    .rf-q { margin-bottom: 16px; }
+    .rf-q label { display: block; font-size: 13px; color: var(--soft); margin-bottom: 6px; font-style: italic; }
+    .rf-q textarea { width: 100%; background: var(--black); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); padding: 10px 12px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 60px; }
+    .rf-q textarea:focus { outline: none; border-color: var(--gold-line); }
+
+    /* ---- ROCKET FUEL: GWC ASSESSMENT ---- */
+    .gwc-intro { font-size: 13px; color: var(--soft); margin: 0 0 20px; line-height: 1.65; }
+    .gwc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 860px) { .gwc-grid { grid-template-columns: 1fr; } }
+    .gwc-cand {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .gwc-cand-header { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .gwc-cand-name { font-size: 16px; font-weight: 800; color: #fff; margin: 0 0 3px; }
+    .gwc-cand-role { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 0; }
+    .gwc-cand-context { font-size: 12px; color: var(--soft); line-height: 1.55; margin: 8px 0 0; font-style: italic; }
+    .gwc-row { display: flex; flex-direction: column; gap: 6px; }
+    .gwc-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); }
+    .gwc-label span { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; }
+    .gwc-select {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .gwc-select:focus { outline: none; border-color: var(--gold-line); }
+    .gwc-notes-field {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 48px;
+      line-height: 1.5;
+    }
+    .gwc-notes-field::placeholder { color: var(--muted); }
+    .gwc-notes-field:focus { outline: none; border-color: var(--gold-line); }
+    .gwc-overall label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin-bottom: 6px; }
+
+    /* ---- ROCKET FUEL: BOB'S RECOMMENDATION ---- */
+    .rec-card {
+      background: linear-gradient(135deg, #0e1520 0%, #111827 100%);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+    .rec-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+    .rec-name { font-size: 24px; font-weight: 900; color: #fff; margin: 0 0 4px; letter-spacing: -.01em; }
+    .rec-name span { color: var(--gold-bright); }
+    .rec-subtitle { font-size: 13px; color: var(--soft); margin: 0 0 24px; font-style: italic; }
+    .rec-open-q { background: rgba(199,154,59,.08); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 0 0 24px; }
+    .rec-open-q ul { margin: 0; padding-left: 18px; }
+    .rec-open-q li { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.7; margin-bottom: 6px; }
+    .rec-open-q li:last-child { margin-bottom: 0; }
+    .rec-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 680px) { .rec-body { grid-template-columns: 1fr; } }
+    .rec-gwc-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .rec-gwc-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .rec-gwc-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .rec-gwc-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); margin-bottom: 3px; }
+    .rec-gwc-verdict { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .rec-gwc-why { font-size: 12px; color: var(--soft); line-height: 1.6; }
+    .rec-col-constraints { display: flex; flex-direction: column; gap: 14px; }
+    .rec-constraint {
+      background: rgba(199,154,59,.08);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+    }
+    .rec-constraint.muted { border-left-color: var(--soft); background: rgba(159,176,192,.06); }
+    .rec-constraint h5 { margin: 0 0 8px; font-size: 13px; color: var(--gold-bright); }
+    .rec-constraint.muted h5 { color: var(--soft); }
+    .rec-constraint p { margin: 0; font-size: 12px; color: var(--soft); line-height: 1.6; }
+    .rec-constraint ul { margin: 8px 0 0; padding-left: 18px; }
+    .rec-constraint li { font-size: 12px; color: var(--soft); line-height: 1.6; margin-bottom: 4px; }
+    .rec-others { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 680px) { .rec-others { grid-template-columns: 1fr; } }
+    .rec-other { background: rgba(42,52,69,.4); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+    .rec-other-name { font-size: 13px; font-weight: 800; color: var(--soft); margin: 0 0 7px; }
+    .rec-other-why { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* ---- ROCKET FUEL: VIDEO CATEGORIES ---- */
+    .video-cat-header { display: flex; align-items: center; gap: 12px; margin: 24px 0 10px; }
+    .video-cat-label { font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+    .video-cat-line { flex: 1; height: 1px; background: var(--line); }
+    .video-cat-desc { font-size: 12px; color: var(--muted); margin: -4px 0 14px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="brand">TPS<span> Capital</span></div>
+    <div class="header-meta">3-Day Strategic Leadership Session &middot; TPS-OS EOS Working Session</div>
+  </div>
+  <div class="header-right">
+    <span class="save-status" id="saveStatus">Saved ✓</span>
+    <button class="btn sm" onclick="exportData()" title="Save working data as a JSON file">↓ Export</button>
+    <button class="btn sm" onclick="document.getElementById('importFile').click()" title="Load previously exported data">↑ Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn sm gold" onclick="copyShareLink()" title="Copy a URL that includes all current data — open on any device">🔗 Share Link</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('vision',this)">🎯 Vision · People · Issues</button>
+  <button class="tab-btn" onclick="switchTab('traction',this)">📊 Data · Process · Traction</button>
+  <button class="tab-btn" onclick="switchTab('rocketfuel',this)">🚀 Rocket Fuel · V+I</button>
+  <button class="tab-btn" onclick="switchTab('toolkit',this)">🧰 EOS Outline &amp; Toolkit</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 1: AGENDA
+════════════════════════════════════════════════════════ -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 2: VISION · PEOPLE · ISSUES
+════════════════════════════════════════════════════════ -->
+<div class="pane active" id="pane-vision">
+
+  <!-- VISION -->
+  <div class="section-header">
+    <div class="section-icon">🎯</div>
+    <div>
+      <div class="section-title">Vision / Traction Organizer</div>
+      <div class="section-desc">Build the company&rsquo;s shared direction. Answers: where are we going and how do we get there?</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>TPS Values</h3>
+      <div class="hint">What we stand for. 3&ndash;7 non-negotiable values that define who belongs here and how we operate.</div>
+      <textarea id="f-tps-values" rows="7" placeholder="1. &#10;2. &#10;3. &#10;4. &#10;5."></textarea>
+    </div>
+    <div class="card">
+      <h3>TPS Focus</h3>
+      <div class="hint">Why Total Property Services exists. Two parts: our niche (what we do / for whom) and our cause (the deeper why).</div>
+      <label>Our Niche</label>
+      <textarea id="f-niche" rows="3" placeholder="What we do and who we do it for..."></textarea>
+      <label>Our Cause / Passion / Why</label>
+      <textarea id="f-cause" rows="3" placeholder="Why this matters beyond revenue..."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>10-Year Target</h3>
+    <div class="hint">One clear, measurable, big goal. Specific enough to know when you&rsquo;ve hit it. Big enough to require real strategy.</div>
+    <textarea id="f-10yr" rows="3" placeholder="By [year], Total Property Services will..."></textarea>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Marketing Strategy</h3>
+      <div class="hint">The uniques and target market that will get you to the 10-year target.</div>
+      <label>Target Market</label>
+      <textarea id="f-target-market" rows="3" placeholder="Who we serve. Demographics, psychographics, specific. Be ruthlessly clear."></textarea>
+      <label>Three Uniques (what only we do or how only we do it)</label>
+      <textarea id="f-uniques" rows="4" placeholder="1. &#10;2. &#10;3."></textarea>
+    </div>
+    <div class="card">
+      <h3>3-Year Picture</h3>
+      <div class="hint">What the company looks like in 3 years. Revenue, headcount, key milestones. What does it feel like?</div>
+      <label>Revenue Target</label>
+      <input type="text" id="f-3yr-revenue" placeholder="$XXM">
+      <label>Headcount / Team</label>
+      <input type="text" id="f-3yr-headcount" placeholder="X advisors, X support...">
+      <label>What else is true in 3 years</label>
+      <textarea id="f-3yr-other" rows="4" placeholder="What has been built? What does the firm feel like?"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1-Year Plan</h3>
+    <div class="hint">What must be true December 31. Revenue, profit, 3&ndash;7 specific goals.</div>
+    <div class="grid-2">
+      <div>
+        <label>Revenue Goal</label>
+        <input type="text" id="f-1yr-revenue" placeholder="$XXM">
+        <label>Net Profit Goal</label>
+        <input type="text" id="f-1yr-profit" placeholder="$XXM">
+        <label>Headcount Goal</label>
+        <input type="text" id="f-1yr-headcount" placeholder="# people">
+      </div>
+      <div>
+        <label>Key Goals (3&ndash;7) for Year End</label>
+        <textarea id="f-1yr-goals" rows="8" placeholder="1. &#10;2. &#10;3. &#10;4."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Q4 2026 Rocks &mdash; Company 90-Day Priorities</h3>
+    <div class="hint">3&ndash;7 most important things the company must accomplish this quarter. Each has one owner and a clear due date.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addRock('rocks-vto')">+ Add Rock</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38%">Rock / Priority</th>
+            <th style="width:18%">Owner</th>
+            <th style="width:16%">Due</th>
+            <th style="width:18%">Status</th>
+            <th style="width:10%"></th>
+          </tr>
+        </thead>
+        <tbody id="rocks-vto"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PEOPLE -->
+  <div class="section-header">
+    <div class="section-icon">👥</div>
+    <div>
+      <div class="section-title">People</div>
+      <div class="section-desc">Right people, right seats. The Accountability Chart defines the seats. GWC tells you if you have the right person in each one.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Accountability Chart</h3>
+    <div class="hint">List every function the business must run. One name per seat. GWC: Gets it / Wants it / Capacity. Any single No = wrong seat.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addSeat()">+ Add Seat</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">Function / Seat</th>
+            <th style="width:18%">Who&rsquo;s In It</th>
+            <th style="width:9%">Gets It</th>
+            <th style="width:9%">Wants It</th>
+            <th style="width:9%">Capacity</th>
+            <th style="width:23%">Notes</th>
+            <th style="width:10%"></th>
+          </tr>
+        </thead>
+        <tbody id="seats-table"></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>GWC rule:</strong> Gets it = naturally wired for this role (not trainable). Wants it = genuinely wants it, not just willing. Capacity = bandwidth, skill, and mental fit. Any single No = wrong seat, 99% of the time.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>People Analyzer</h3>
+    <div class="hint">Rate each person against each TPS Value: + (yes), +/&minus; (sometimes), &minus; (no). Mostly minuses in a row = wrong person.</div>
+    <label>Define TPS Values (column headers &mdash; set these first)</label>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <input type="text" id="pa-v1" placeholder="Value 1" style="width:150px;" oninput="updatePAHeaders(); triggerSave();">
+      <input type="text" id="pa-v2" placeholder="Value 2" style="width:150px;" oninput="updatePAHeaders(); triggerSave();">
+      <input type="text" id="pa-v3" placeholder="Value 3" style="width:150px;" oninput="updatePAHeaders(); triggerSave();">
+      <input type="text" id="pa-v4" placeholder="Value 4" style="width:150px;" oninput="updatePAHeaders(); triggerSave();">
+      <input type="text" id="pa-v5" placeholder="Value 5" style="width:150px;" oninput="updatePAHeaders(); triggerSave();">
+    </div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addPARow()">+ Add Person</button>
+    </div>
+    <div class="table-wrap">
+      <table id="pa-table">
+        <thead>
+          <tr>
+            <th style="width:16%">Name</th>
+            <th id="pa-th1">Value 1</th>
+            <th id="pa-th2">Value 2</th>
+            <th id="pa-th3">Value 3</th>
+            <th id="pa-th4">Value 4</th>
+            <th id="pa-th5">Value 5</th>
+            <th style="width:11%">GWC</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="pa-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ISSUES -->
+  <div class="section-header">
+    <div class="section-icon">⚡</div>
+    <div>
+      <div class="section-title">Issues List</div>
+      <div class="section-desc">The company&rsquo;s issues, obstacles, ideas, and undiscussables. Surface everything. IDS: Identify &middot; Discuss &middot; Solve.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <button class="btn" onclick="addIssue()">+ Add Issue</button>
+      <div class="spacer"></div>
+      <span style="color:var(--muted);font-size:12px;">IDS = Identify &middot; Discuss &middot; Solve</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:3%">#</th>
+            <th style="width:36%">Issue</th>
+            <th style="width:13%">Owner</th>
+            <th style="width:9%">Priority</th>
+            <th style="width:11%">Day Raised</th>
+            <th style="width:13%">IDS Status</th>
+            <th style="width:15%">Notes / Resolution</th>
+          </tr>
+        </thead>
+        <tbody id="issues-table"></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>The rule:</strong> The stated problem is rarely the real issue. Keep asking &ldquo;what&rsquo;s really going on?&rdquo; before moving to Solve. Speed is not the goal here &mdash; getting to the root is.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Notes &mdash; Vision + People Day</h3>
+    <div class="hint">Freeform. Quotes, observations, things said in the room that shouldn&rsquo;t be lost.</div>
+    <textarea id="f-vision-notes" rows="8" placeholder="Day 1 and Day 2 notes..."></textarea>
+  </div>
+
+</div><!-- /pane-vision -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 3: DATA · PROCESS · TRACTION
+════════════════════════════════════════════════════════ -->
+<div class="pane" id="pane-traction">
+
+  <!-- DATA -->
+  <div class="section-header">
+    <div class="section-icon">📊</div>
+    <div>
+      <div class="section-title">Data</div>
+      <div class="section-desc">Running the business on numbers, not gut feel. The Scorecard: a handful of weekly metrics that tell you if the business is healthy.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Scorecard</h3>
+    <div class="hint">5&ndash;15 weekly numbers. Each has one owner and a clear weekly goal. Red or green, nothing in between.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addScorecard()">+ Add Metric</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%">Metric</th>
+            <th style="width:14%">Owner</th>
+            <th style="width:12%">Weekly Goal</th>
+            <th style="width:12%">This Week</th>
+            <th style="width:10%">Status</th>
+            <th style="width:26%">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="scorecard-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>TPS Operating System &mdash; Team Introduction Notes</h3>
+    <div class="hint">What clicked during the platform walkthrough. What needs follow-up. Action items for adoption.</div>
+    <textarea id="f-tps-notes" rows="6" placeholder="Demo observations, team feedback, questions asked, next steps for onboarding..."></textarea>
+    <div class="callout" style="margin-top:14px;">
+      <strong>The TPS Operating System</strong> is Total Property Services&rsquo;s internal strategic intelligence hub. Client intelligence, team strategy notes, and the AI assistant (The Brain) all live there. Capture &rarr; Think &rarr; Act. This session&rsquo;s working document is the bridge to it.
+    </div>
+  </div>
+
+  <!-- PROCESS -->
+  <div class="section-header">
+    <div class="section-icon">⚙️</div>
+    <div>
+      <div class="section-title">Process</div>
+      <div class="section-desc">The core ways the business gets done. Documented, simplified, followed by all. Usually 6&ndash;10 processes that cover everything.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Core Processes</h3>
+    <div class="hint">Name each core process. Mark its documentation status. Assign an owner. This list tells you where the gaps are.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addProcess()">+ Add Process</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Process Name</th>
+            <th style="width:30%">What It Covers</th>
+            <th style="width:15%">Owner</th>
+            <th style="width:18%">Status</th>
+            <th style="width:13%"></th>
+          </tr>
+        </thead>
+        <tbody id="process-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRACTION -->
+  <div class="section-header">
+    <div class="section-icon">🏁</div>
+    <div>
+      <div class="section-title">Traction</div>
+      <div class="section-desc">Rocks + Meeting Pulse. Execution discipline. This is how the vision actually happens, 90 days at a time.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Rocks &mdash; Q4 2026 (Company + Individual)</h3>
+    <div class="hint">All rocks in one view. Company Rocks set the direction. Individual Rocks get it done. 3&ndash;7 per person maximum.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addRockFull('all-rocks')">+ Add Rock</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32%">Rock / Priority</th>
+            <th style="width:13%">Owner</th>
+            <th style="width:10%">Type</th>
+            <th style="width:12%">Due</th>
+            <th style="width:13%">Status</th>
+            <th style="width:20%">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="all-rocks"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Weekly Meeting Pulse &mdash; L10 Structure</h3>
+    <div class="hint">Same meeting, same day, same agenda, every week. 90 minutes. Runs on issues. The heartbeat of the business.</div>
+    <div class="grid-2">
+      <div>
+        <label>Meeting Day &amp; Time</label>
+        <input type="text" id="f-l10-day" placeholder="e.g. Mondays at 9:00 AM ET">
+        <label>Who Attends</label>
+        <textarea id="f-l10-who" rows="5" placeholder="Names / roles..."></textarea>
+      </div>
+      <div>
+        <label>L10 Agenda Segments</label>
+        <textarea id="f-l10-agenda" rows="9"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Action Items from This Session</h3>
+    <div class="hint">Who does what by when. Commitments made in these three days don&rsquo;t disappear when people go home.</div>
+    <div class="toolbar">
+      <button class="btn sm" onclick="addAction()">+ Add Action</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38%">Action</th>
+            <th style="width:16%">Owner</th>
+            <th style="width:14%">Due Date</th>
+            <th style="width:14%">Status</th>
+            <th style="width:18%">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="actions-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Session Notes &mdash; Day 3 + Overall</h3>
+    <div class="hint">Freeform. Observations, quotes, things that came up that need to live somewhere.</div>
+    <textarea id="f-session-notes" rows="12" placeholder="Day 3 notes, quotes, observations, follow-up ideas, what surprised you..."></textarea>
+  </div>
+
+</div><!-- /pane-traction -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 4: ROCKET FUEL · VISIONARY + INTEGRATOR
+════════════════════════════════════════════════════════ -->
+<div class="pane" id="pane-rocketfuel">
+
+  <div class="rf-hero">
+    <h2>🚀 Rocket Fuel — The Visionary + Integrator</h2>
+    <p>From <em>Rocket Fuel</em> by Gino Wickman &amp; Mark C. Winters. This is the relationship that determines whether a company reaches escape velocity — or stalls. Part 1 defines the two roles. Part 2 (Chapters 4–5) is the how-to: the Accountability Chart and the 5 Rules for making the relationship work.</p>
+  </div>
+
+  <!-- DEFINING THE TWO ROLES -->
+  <div class="rf-section-title">Part 1 — The Two Roles</div>
+
+  <div class="rf-cols">
+    <div class="rf-card visionary">
+      <div class="rf-role">The Visionary</div>
+      <h3>Sees what others can't yet see</h3>
+      <ul>
+        <li>Generates ideas constantly — often too many</li>
+        <li>Sees the big picture and future direction</li>
+        <li>Passionate, energizing, and inspiring</li>
+        <li>Strong external relationships — clients, partners, press</li>
+        <li>Challenges the status quo; thrives on new</li>
+        <li>Creative problem solver when stuck</li>
+        <li>Not great with follow-through or routine</li>
+        <li>Gets bored once the idea is proven</li>
+        <li>Operates on instinct and big-picture thinking</li>
+        <li>Would rather start 10 things than finish 1</li>
+      </ul>
+      <div class="rf-blind">
+        <div class="rf-blind-label">Blind Spots</div>
+        <ul>
+          <li>Creates chaos without realizing it</li>
+          <li>Skips process; doesn't like structure</li>
+          <li>Hard time letting go of the vine</li>
+          <li>Can undermine the Integrator with "end runs"</li>
+          <li>Why does this need a meeting? Just do it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rf-card integrator">
+      <div class="rf-role">The Integrator</div>
+      <h3>Makes the vision real</h3>
+      <ul>
+        <li>Executes, operationalizes, and delivers</li>
+        <li>Ties the whole company together</li>
+        <li>Runs the leadership team and meeting cadence</li>
+        <li>Accountable for P&amp;L and day-to-day operations</li>
+        <li>Creates clarity, consistency, and calm</li>
+        <li>Filters the Visionary's ideas — decides what gets done</li>
+        <li>Detail-oriented; respects process</li>
+        <li>Manages people; holds the team accountable</li>
+        <li>Can say "no" to protect the organization's capacity</li>
+        <li>Sees the whole chessboard — people, resources, timing</li>
+      </ul>
+      <div class="rf-blind">
+        <div class="rf-blind-label">Blind Spots</div>
+        <ul>
+          <li>Can block the Visionary's access to the company</li>
+          <li>May dismiss the Visionary as chaotic</li>
+          <li>Can over-manage and stifle initiative</li>
+          <li>Needs to remember: they serve the vision, not control it</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE RELATIONSHIP -->
+  <div class="rf-section-title">The Relationship — Why Most V+I Pairs Fail</div>
+
+  <div class="rf-vine">
+    <h4>The Visionary Trap: Letting Go of the Vine</h4>
+    <p>The hardest thing for a Visionary isn't the vision — it's giving up control of execution. Most Visionaries have done it themselves for so long that handing it to an Integrator feels like losing. It's not. It's the only way the company grows past the founder's personal bandwidth.</p>
+    <p>When the Visionary holds on, the Integrator can't lead. The team gets confused about who to listen to. The Visionary keeps making "end runs" — going directly to people below the Integrator — and trust breaks down in both directions.</p>
+    <p><strong>Rocket Fuel's premise:</strong> The Visionary provides the spark. The Integrator provides the fuel. Without both, there is no thrust.</p>
+  </div>
+
+  <div class="rf-vine">
+    <h4>The Question Every Visionary Must Answer</h4>
+    <p>What do you actually want to build — and why? Not the product, not the clients, not the revenue. What do you want this company to be in 10 years? What role do you want to play in it? What do you want to have built when you look back?</p>
+    <p>These are not abstract questions. They are the foundation of the V/TO — and they are the first thing that breaks down when a Visionary has never been asked to articulate them out loud, to their Integrator, with accountability attached.</p>
+  </div>
+
+  <!-- CHAPTER 4: ACCOUNTABILITY CHART -->
+  <div class="rf-section-title">Chapter 4 — The Accountability Chart</div>
+
+  <div class="rf-spm">
+    <h4>The Structure That Makes the Relationship Work</h4>
+    <p style="font-size:13px;color:var(--soft);margin:0 0 14px;">The Accountability Chart is not an org chart. It's a function-first map of how the company runs — and it has one non-negotiable structural rule:</p>
+    <ol>
+      <li><strong>Visionary sits at the top.</strong> Vision, culture, major relationships, and R&amp;D are the Visionary's domain.</li>
+      <li><strong>Integrator sits directly below.</strong> All major functions — Sales, Operations, Finance, People — report to the Integrator, not the Visionary.</li>
+      <li><strong>The Visionary does not have direct reports below the Integrator</strong> (with rare exceptions for special roles). This is the structural enforcement of the relationship.</li>
+      <li><strong>Open seats are not failures — they are clarity.</strong> A blank seat named "Ventures Lead" tells you exactly what the firm needs next.</li>
+    </ol>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 0;"><em>Use the People tab to build Total Property Services's Accountability Chart with this structure as the foundation.</em></p>
+  </div>
+
+  <!-- CHAPTER 5: THE 5 RULES -->
+  <div class="rf-section-title">Chapter 5 — The 5 Rules for the V+I Relationship</div>
+
+  <div class="rf-rule">
+    <div class="rf-rule-num">1</div>
+    <div class="rf-rule-body">
+      <h4>Stay on the same page</h4>
+      <p>The Visionary and Integrator hold a regular Same Page Meeting — just the two of them. Issues are surfaced and resolved between them before they reach the leadership team. This is the most important habit in the relationship.</p>
+    </div>
+  </div>
+
+  <div class="rf-rule">
+    <div class="rf-rule-num">2</div>
+    <div class="rf-rule-body">
+      <h4>No end runs</h4>
+      <p>The Visionary communicates to the leadership team <em>through</em> the Integrator — not around them. Going directly to the Integrator's direct reports with direction, tasks, or strategy undermines the Integrator's authority and creates confusion throughout the organization.</p>
+    </div>
+  </div>
+
+  <div class="rf-rule">
+    <div class="rf-rule-num">3</div>
+    <div class="rf-rule-body">
+      <h4>The Integrator is the tie-breaker</h4>
+      <p>On operational decisions, the Integrator has final say. This protects the organization from the Visionary's instinct to override or second-guess execution decisions. The Visionary owns the vision; the Integrator owns the how.</p>
+    </div>
+  </div>
+
+  <div class="rf-rule">
+    <div class="rf-rule-num">4</div>
+    <div class="rf-rule-body">
+      <h4>Both are employees — with a reporting structure</h4>
+      <p>When working <em>in</em> the business, both the Visionary and Integrator are employees accountable to the same structure as everyone else. Neither can invoke founder or owner status to override decisions or bypass accountability. The seat carries the authority — not the person.</p>
+    </div>
+  </div>
+
+  <div class="rf-rule">
+    <div class="rf-rule-num">5</div>
+    <div class="rf-rule-body">
+      <h4>Mutual respect — celebrate the differences</h4>
+      <p>The Visionary thinks the Integrator is too slow. The Integrator thinks the Visionary is reckless. Both are right — and both are essential. The relationship only works when both roles are genuinely valued, not tolerated. When the V+I pair shows up as a united front, the whole team takes its cue from them.</p>
+    </div>
+  </div>
+
+  <!-- THE SAME PAGE MEETING -->
+  <div class="rf-section-title">The Same Page Meeting®</div>
+
+  <div class="rf-spm">
+    <h4>The Weekly Check-In That Keeps Everything Together</h4>
+    <p style="font-size:13px;color:var(--soft);margin:0 0 14px;">This is a standing meeting — just Visionary and Integrator, 60–90 minutes, weekly or bi-weekly. It is the single most important process discipline in the V+I relationship.</p>
+    <ol>
+      <li><strong>What's up</strong> — What happened this week? Good news, bad news, anything important to know.</li>
+      <li><strong>Open issues</strong> — What's on the Issues List that needs resolution between the two of you, before it reaches the team?</li>
+      <li><strong>What the Integrator needs from the Visionary</strong> — Decisions, clarity, priorities.</li>
+      <li><strong>What the Visionary needs from the Integrator</strong> — Updates, access, unblocking.</li>
+      <li><strong>To-dos from last meeting</strong> — What was committed? What got done?</li>
+      <li><strong>Rocks check</strong> — On track or off track on 90-day priorities?</li>
+    </ol>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 0;"><em>Cadence: Weekly is ideal. Minimum bi-weekly. If you skip it, issues accumulate and surface at the worst possible time.</em></p>
+  </div>
+
+  <!-- WHO IS THE INTEGRATOR -->
+  <div class="rf-section-title">Who is the Integrator at TPS?</div>
+  <p class="gwc-intro">Use GWC to evaluate possible candidates for the Integrator seat. This clean worksheet intentionally contains no pre-filled TPS personnel data.</p>
+  <div class="gwc-grid">
+    <div class="gwc-cand"><div class="gwc-cand-header"><div class="gwc-cand-name">Candidate 1</div><div class="gwc-cand-role">Role / department</div><div class="gwc-cand-context">Blank TPS assessment slot.</div></div><div class="gwc-row"><div class="gwc-label">Gets It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Wants It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Has Capacity</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-overall"><label>Overall Assessment</label><textarea class="gwc-notes-field" placeholder="Overall assessment..."></textarea></div></div>
+    <div class="gwc-cand"><div class="gwc-cand-header"><div class="gwc-cand-name">Candidate 2</div><div class="gwc-cand-role">Role / department</div><div class="gwc-cand-context">Blank TPS assessment slot.</div></div><div class="gwc-row"><div class="gwc-label">Gets It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Wants It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Has Capacity</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-overall"><label>Overall Assessment</label><textarea class="gwc-notes-field" placeholder="Overall assessment..."></textarea></div></div>
+    <div class="gwc-cand"><div class="gwc-cand-header"><div class="gwc-cand-name">Candidate 3</div><div class="gwc-cand-role">Role / department</div><div class="gwc-cand-context">Blank TPS assessment slot.</div></div><div class="gwc-row"><div class="gwc-label">Gets It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Wants It</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-row"><div class="gwc-label">Has Capacity</div><textarea class="gwc-notes-field" placeholder="Evidence and observations..."></textarea></div><div class="gwc-overall"><label>Overall Assessment</label><textarea class="gwc-notes-field" placeholder="Overall assessment..."></textarea></div></div>
+  </div>
+
+  <!-- VIDEOS -->
+  <div class="rf-section-title">From the Source — EOS Worldwide</div>
+
+  <div class="video-cat-header">
+    <div class="video-cat-label">Before the Session</div>
+    <div class="video-cat-line"></div>
+  </div>
+  <p class="video-cat-desc">Send this to Visionary and Integrator ahead of the TPS session — build a shared vocabulary before you're all in the room.</p>
+
+  <div class="video-wrap" style="max-width:480px; margin-bottom:24px;">
+    <div class="video-embed">
+      <iframe src="https://www.youtube.com/embed/TAt0hIcoER8" title="What is Rocket Fuel?" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="video-label">What is Rocket Fuel? — Mark C. Winters, co-author</div>
+  </div>
+
+  <div class="video-cat-header">
+    <div class="video-cat-label">Use During the Session</div>
+    <div class="video-cat-line"></div>
+  </div>
+  <p class="video-cat-desc">Pull these up in the room when discussion needs a catalyst — play a few minutes, pause, ask the question.</p>
+
+  <div class="video-row">
+    <div class="video-wrap">
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/R_XS78MpCEs?start=14" title="The Five Rules" allowfullscreen loading="lazy"></iframe>
+      </div>
+      <div class="video-label">The Five Rules — EOS Worldwide</div>
+    </div>
+    <div class="video-tool">
+      <h5>Tool: The 5 Rules</h5>
+      <p>Opens right here in the page — the video keeps running behind it, close whenever you're done.</p>
+      <a class="tool-link" href="pdfs/five-rules.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/five-rules.pdf', 'The 5 Rules')">Open the 5 Rules Tool &nearr;</a>
+    </div>
+  </div>
+
+  <div class="video-wrap" style="max-width:480px; margin-bottom:24px;">
+    <div class="video-embed">
+      <iframe src="https://www.youtube.com/embed/QDp4mTyoj3s" title="The Same Page Meeting" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="video-label">The Importance of the Same Page Meeting® — EOS Worldwide</div>
+  </div>
+
+  <!-- REFLECTION -->
+  <div class="rf-section-title">Session Notes — V+I Conversation</div>
+
+  <div class="rf-reflect">
+    <h4>Visionary: Visionary's Reflection</h4>
+    <div class="rf-q">
+      <label>Where does the firm need to be in 10 years — and what role do you want to play in it?</label>
+      <textarea id="rf-tom-10yr" placeholder="Visionary's answer..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>What would you need to trust Integrator with fully, that you haven't yet let go of?</label>
+      <textarea id="rf-tom-vine" placeholder="Visionary's answer..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>What would need to be true for you to operate with Integrator as your tie-breaker?</label>
+      <textarea id="rf-tom-tiebreak" placeholder="Visionary's answer..."></textarea>
+    </div>
+  </div>
+
+  <div class="rf-reflect">
+    <h4>Integrator: Integrator's Reflection</h4>
+    <div class="rf-q">
+      <label>What does the Integrator role at Total Property Services need to include for you to fully commit to it?</label>
+      <textarea id="rf-tino-role" placeholder="Integrator's answer..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>Where have you felt blocked from leading the way you need to lead?</label>
+      <textarea id="rf-tino-blocked" placeholder="Integrator's answer..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>What would a Same Page Meeting with Visionary look like for you to find it valuable?</label>
+      <textarea id="rf-tino-spm" placeholder="Integrator's answer..."></textarea>
+    </div>
+  </div>
+
+  <div class="rf-reflect">
+    <h4>Facilitator's Session Notes</h4>
+    <div class="rf-q">
+      <label>Key alignment moments observed:</label>
+      <textarea id="rf-bob-align" placeholder="Notes..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>Tensions surfaced — issues to carry forward:</label>
+      <textarea id="rf-bob-tension" placeholder="Notes..."></textarea>
+    </div>
+    <div class="rf-q">
+      <label>Agreed next steps / commitments from this session:</label>
+      <textarea id="rf-bob-next" placeholder="Notes..."></textarea>
+    </div>
+  </div>
+
+</div><!-- /pane-rocketfuel -->
+
+<div class="pane" id="pane-toolkit">
+
+  <div class="rf-section-title" style="margin-top:0;">The Six Key Components® of EOS</div>
+  <p class="eos-intro">Every tool below is the actual EOS Worldwide document, open it right here — nothing leaves this page, nothing goes to an outside site. Each of the Six Key Components has its own tools; some tools (like the Accountability Chart and GWC) serve more than one component at once.</p>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 1</div>
+    <h3>Vision</h3>
+    <p>Getting everyone in the organization 100% on the same page with where the business is going, and how it's going to get there.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/eos-model-overview.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/eos-model-overview.pdf','The EOS Model — One-Page Overview')"><span class="ico">📄</span> The EOS Model — One-Page Overview</a>
+      <a class="eos-tool-btn" href="pdfs/eos-model-explained.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/eos-model-explained.pdf','The EOS Model — Explained')"><span class="ico">📄</span> The EOS Model — Explained (7 pg)</a>
+      <a class="eos-tool-btn" href="pdfs/vto.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/vto.pdf','Vision/Traction Organizer (V/TO)')"><span class="ico">📄</span> Vision/Traction Organizer™ (V/TO)</a>
+    </div>
+  </div>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 2</div>
+    <h3>People</h3>
+    <p>Surrounding yourself with great people — the Right People in the Right Seats, GWC: Get it, Want it, have the Capacity to do it.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/accountability-chart.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/accountability-chart.pdf','Accountability Chart')"><span class="ico">📄</span> Accountability Chart</a>
+      <a class="eos-tool-btn" href="pdfs/people-analyzer.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/people-analyzer.pdf','People Analyzer')"><span class="ico">📄</span> People Analyzer</a>
+      <a class="eos-tool-btn" href="pdfs/gwc.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/gwc.pdf','GWC')"><span class="ico">📄</span> GWC</a>
+      <a class="eos-tool-btn" href="pdfs/delegate-elevate.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/delegate-elevate.pdf','Delegate &amp; Elevate')"><span class="ico">📄</span> Delegate &amp; Elevate</a>
+      <a class="eos-tool-btn" href="pdfs/lma-questionnaire.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/lma-questionnaire.pdf','LMA Questionnaire')"><span class="ico">📄</span> LMA Questionnaire</a>
+    </div>
+  </div>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 3</div>
+    <h3>Data</h3>
+    <p>Cutting through the ambiguity, opinions, and emotions down to a handful of numbers that give an absolute pulse on where the business stands.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/scorecard.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/scorecard.pdf','Scorecard')"><span class="ico">📄</span> Scorecard</a>
+    </div>
+  </div>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 4</div>
+    <h3>Issues</h3>
+    <p>Becoming great at solving problems throughout the organization — setting them up, knocking them down, for good, at the root cause.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/issues-solving-track.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/issues-solving-track.pdf','Issues Solving Track')"><span class="ico">📄</span> Issues Solving Track (IDS)</a>
+    </div>
+  </div>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 5</div>
+    <h3>Process</h3>
+    <p>Systemizing the business by identifying and documenting the core processes that define the way the business runs — "The Way" — then getting everyone to follow it.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/process-documenter.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/process-documenter.pdf','3-Step Process Documenter')"><span class="ico">📄</span> 3-Step Process Documenter</a>
+    </div>
+  </div>
+
+  <div class="eos-component">
+    <div class="eos-component-num">Component 6</div>
+    <h3>Traction®</h3>
+    <p>Bringing discipline and accountability into the organization — becoming great at execution, taking the vision down to the ground and making it real.</p>
+    <div class="eos-tool-row">
+      <a class="eos-tool-btn" href="pdfs/quarterly-rocks.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/quarterly-rocks.pdf','Quarterly Rocks')"><span class="ico">📄</span> Quarterly Rocks</a>
+      <a class="eos-tool-btn" href="pdfs/level-10-meeting.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/level-10-meeting.pdf','Level 10 Meeting')"><span class="ico">📄</span> Level 10 Meeting</a>
+      <a class="eos-tool-btn" href="pdfs/meeting-pulse.pdf" onclick="event.preventDefault(); openPdfModal('pdfs/meeting-pulse.pdf','Meeting Pulse')"><span class="ico">📄</span> Meeting Pulse</a>
+    </div>
+    <div class="eos-xref">The Visionary + Integrator relationship that drives Traction is covered in depth on the Rocket Fuel tab, including the 5 Rules tool.</div>
+  </div>
+
+</div><!-- /pane-toolkit -->
+
+<footer>
+  Total Property Services &middot; 3-Day Strategic Leadership Session &middot; TPS workspace &middot; TPS EOS Workspace
+</footer>
+
+
+<script>
+/* ══════════════════════════════════════════════
+   TAB SWITCHING
+══════════════════════════════════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════════════════════════
+   PDF TOOL MODAL (in-page viewer, no navigation away)
+══════════════════════════════════════════════ */
+function openPdfModal(url, title) {
+  document.getElementById('pdfModalFrame').src = url;
+  document.getElementById('pdfModalTitle').textContent = title || 'Tool';
+  document.getElementById('pdfModalOverlay').classList.add('open');
+}
+function closePdfModal() {
+  document.getElementById('pdfModalOverlay').classList.remove('open');
+  document.getElementById('pdfModalFrame').src = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdfModal(); });
+
+/* ══════════════════════════════════════════════
+   AUTO-SAVE (localStorage, debounced 700ms)
+══════════════════════════════════════════════ */
+const STORAGE_KEY = 'tps-eos-workspace';
+let saveTimer = null;
+
+function triggerSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveAll, 700);
+}
+
+function showStatus(msg, duration = 2000) {
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function saveAll() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData()));
+  showStatus('Saved ✓');
+}
+
+document.addEventListener('input', triggerSave);
+document.addEventListener('change', triggerSave);
+
+/* ══════════════════════════════════════════════
+   DATA COLLECTION
+══════════════════════════════════════════════ */
+function collectData() {
+  const d = {};
+  // Named text fields
+  document.querySelectorAll('[id^="f-"], [id^="pa-v"], [id^="rf-"]').forEach(el => {
+    d[el.id] = el.value;
+  });
+  // Tables
+  d._tables = {};
+  ['rocks-vto','seats-table','pa-body','issues-table',
+   'scorecard-table','process-table','all-rocks','actions-table'].forEach(id => {
+    const tbody = document.getElementById(id);
+    if (!tbody) return;
+    d._tables[id] = [...tbody.querySelectorAll('tr')].map(tr =>
+      [...tr.querySelectorAll('input,select,textarea')].map(el => el.value)
+    );
+  });
+  return d;
+}
+
+/* ══════════════════════════════════════════════
+   DATA RESTORE
+══════════════════════════════════════════════ */
+function restoreData(d) {
+  if (!d) return;
+  // Named fields
+  Object.entries(d).forEach(([k, v]) => {
+    if (k === '_tables') return;
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+  updatePAHeaders();
+  // Tables
+  if (!d._tables) return;
+  Object.entries(d._tables).forEach(([tableId, rows]) => {
+    const tbody = document.getElementById(tableId);
+    if (!tbody || !rows.length) return;
+    // Ensure enough rows exist
+    while (tbody.querySelectorAll('tr').length < rows.length) {
+      if (tableId === 'rocks-vto') _addRockSimple(tableId);
+      else if (tableId === 'seats-table') _addSeat();
+      else if (tableId === 'pa-body') _addPARow();
+      else if (tableId === 'issues-table') _addIssue();
+      else if (tableId === 'scorecard-table') _addScorecard();
+      else if (tableId === 'process-table') _addProcess();
+      else if (tableId === 'all-rocks') _addRockFull(tableId);
+      else if (tableId === 'actions-table') _addAction();
+      else break;
+    }
+    // Fill values
+    const trs = tbody.querySelectorAll('tr');
+    rows.forEach((rowVals, ri) => {
+      if (!trs[ri]) return;
+      const inputs = trs[ri].querySelectorAll('input,select,textarea');
+      rowVals.forEach((v, ci) => { if (inputs[ci]) inputs[ci].value = v; });
+    });
+  });
+}
+
+/* ══════════════════════════════════════════════
+   ROW BUILDERS (internal)
+══════════════════════════════════════════════ */
+function removeRow(btn) { btn.closest('tr').remove(); triggerSave(); }
+
+function _html(tr, inner) { tr.innerHTML = inner; return tr; }
+
+function _addRockSimple(tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="What must get done..."></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><input type="date"></td>
+    <td><select>
+      <option value="not-started">Not Started</option>
+      <option value="on">On Track ✓</option>
+      <option value="off">Off Track ✗</option>
+      <option value="done">Done ✓</option>
+    </select></td>
+    <td><button class="btn sm danger" onclick="removeRow(this)">✕</button></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addRock(tbodyId) { _addRockSimple(tbodyId); }
+
+function _addRockFull(tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="90-day priority..."></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><select><option value="company">Company</option><option value="individual">Individual</option></select></td>
+    <td><input type="date"></td>
+    <td><select>
+      <option value="not-started">Not Started</option>
+      <option value="on">On Track ✓</option>
+      <option value="off">Off Track ✗</option>
+      <option value="done">Done ✓</option>
+    </select></td>
+    <td><input type="text" placeholder="Notes..."></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addRockFull(id) { _addRockFull(id); }
+
+function _addSeat() {
+  const tbody = document.getElementById('seats-table');
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="Function / Seat"></td>
+    <td><input type="text" placeholder="Name"></td>
+    <td><select><option value="">—</option><option value="Y">Yes</option><option value="N">No</option></select></td>
+    <td><select><option value="">—</option><option value="Y">Yes</option><option value="N">No</option></select></td>
+    <td><select><option value="">—</option><option value="Y">Yes</option><option value="N">No</option></select></td>
+    <td><input type="text" placeholder="Notes..."></td>
+    <td><button class="btn sm danger" onclick="removeRow(this)">✕</button></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addSeat() { _addSeat(); }
+
+function _addPARow() {
+  const tbody = document.getElementById('pa-body');
+  const tr = document.createElement('tr');
+  const opts = `<option value="">—</option><option value="+">+</option><option value="+/−">+/−</option><option value="−">−</option>`;
+  _html(tr, `<td><input type="text" placeholder="Name"></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select><option value="">—</option><option value="GWC">GWC ✓</option><option value="no">Not GWC</option></select></td>
+    <td><button class="btn sm danger" onclick="removeRow(this)">✕</button></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addPARow() { _addPARow(); }
+
+let _issueNum = 0;
+function _addIssue() {
+  _issueNum++;
+  const tbody = document.getElementById('issues-table');
+  const tr = document.createElement('tr');
+  _html(tr, `<td class="iss-num">${_issueNum}</td>
+    <td><textarea rows="2" placeholder="Describe the issue. What's really going on?"></textarea></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><select><option value="1">1 — High</option><option value="2">2</option><option value="3" selected>3 — Med</option><option value="4">4</option><option value="5">5 — Low</option></select></td>
+    <td><select><option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option></select></td>
+    <td><select><option value="open">Open</option><option value="ids-i">Identified</option><option value="ids-d">In Discussion</option><option value="solved">Solved ✓</option></select></td>
+    <td><input type="text" placeholder="Notes / resolution..."></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addIssue() { _addIssue(); }
+
+function _addScorecard() {
+  const tbody = document.getElementById('scorecard-table');
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="Metric name"></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><input type="text" placeholder="Goal"></td>
+    <td><input type="text" placeholder="Actual"></td>
+    <td><select><option value="">—</option><option value="green">✓ On</option><option value="red">✗ Off</option></select></td>
+    <td><input type="text" placeholder="Notes"></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addScorecard() { _addScorecard(); }
+
+function _addProcess() {
+  const tbody = document.getElementById('process-table');
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="Process name"></td>
+    <td><input type="text" placeholder="What it covers..."></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><select><option value="not-yet">Not Documented</option><option value="in-progress">In Progress</option><option value="done">Documented ✓</option></select></td>
+    <td><button class="btn sm danger" onclick="removeRow(this)">✕</button></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addProcess() { _addProcess(); }
+
+function _addAction() {
+  const tbody = document.getElementById('actions-table');
+  const tr = document.createElement('tr');
+  _html(tr, `<td><input type="text" placeholder="What needs to happen..."></td>
+    <td><input type="text" placeholder="Owner"></td>
+    <td><input type="date"></td>
+    <td><select><option value="open">Open</option><option value="in-progress">In Progress</option><option value="done">Done ✓</option></select></td>
+    <td><input type="text" placeholder="Notes..."></td>`);
+  tbody.appendChild(tr); return tr;
+}
+function addAction() { _addAction(); }
+
+/* ══════════════════════════════════════════════
+   PEOPLE ANALYZER HEADER SYNC
+══════════════════════════════════════════════ */
+function updatePAHeaders() {
+  for (let i = 1; i <= 5; i++) {
+    const v = document.getElementById('pa-v' + i);
+    const th = document.getElementById('pa-th' + i);
+    if (v && th) th.textContent = v.value || ('Value ' + i);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   EXPORT / IMPORT
+══════════════════════════════════════════════ */
+function exportData() {
+  const blob = new Blob([JSON.stringify(collectData(), null, 2)], {type: 'application/json'});
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: 'tps-eos-' + new Date().toISOString().slice(0,10) + '.json'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function importData(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      restoreData(JSON.parse(ev.target.result));
+      saveAll();
+      showStatus('Imported ✓', 3000);
+    } catch { alert('Could not read file. Must be a valid export.'); }
+  };
+  r.readAsText(f);
+}
+
+/* ══════════════════════════════════════════════
+   SHARE LINK (encodes all data in URL hash)
+══════════════════════════════════════════════ */
+function copyShareLink() {
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(collectData()))));
+  const url = location.origin + location.pathname + '#d=' + encoded;
+  navigator.clipboard.writeText(url)
+    .then(() => showStatus('Link copied! ✓ Open on any device', 4000))
+    .catch(() => { prompt('Copy this link:', url); });
+}
+
+/* ══════════════════════════════════════════════
+   INIT ON LOAD
+══════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Seed default rows (before restore, so restore can override)
+  _addSeat(); _addSeat(); _addSeat(); // Visionary, Integrator, + blank
+  for (let i = 0; i < 6; i++) _addPARow();   // 6 blank people rows
+  for (let i = 0; i < 3; i++) _addIssue();   // 3 starter issue rows
+  for (let i = 0; i < 3; i++) _addScorecard();
+  for (let i = 0; i < 3; i++) _addProcess();
+  for (let i = 0; i < 2; i++) _addRockSimple('rocks-vto');
+  for (let i = 0; i < 2; i++) _addRockFull('all-rocks');
+  for (let i = 0; i < 2; i++) _addAction();
+
+  // Pre-fill Accountability Chart seats
+  const seatNames = ['Visionary (CEO)', 'Integrator (COO)', 'Operations / Growth seat'];
+  document.querySelectorAll('#seats-table tr').forEach((tr, i) => {
+    const inp = tr.querySelector('input[type="text"]');
+    if (inp && seatNames[i]) inp.placeholder = seatNames[i];
+  });
+
+  // Pre-fill L10 agenda
+  document.getElementById('f-l10-agenda').value =
+`1. Good News (5 min)
+2. Scorecard Review (5 min)
+3. Rock Review (5 min)
+4. Customer / Employee Headlines (5 min)
+5. To-Do List Review (5 min)
+6. IDS — Issues (65 min)
+7. Conclude + Rate the Meeting (5 min)`;
+
+  // Try URL hash first (share link)
+  const hash = location.hash;
+  if (hash.startsWith('#d=')) {
+    try {
+      const json = decodeURIComponent(escape(atob(hash.slice(3))));
+      restoreData(JSON.parse(json));
+      showStatus('Loaded from share link ✓', 3000);
+      return;
+    } catch(e) { /* fall through */ }
+  }
+
+  // Then localStorage
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { restoreData(JSON.parse(saved)); } catch(e) {}
+  }
+});
+</script>
+
+<div class="pdf-modal-overlay" id="pdfModalOverlay" onclick="if(event.target===this) closePdfModal()">
+  <div class="pdf-modal">
+    <div class="pdf-modal-head">
+      <span id="pdfModalTitle">Tool</span>
+      <button onclick="closePdfModal()">Close ✕</button>
+    </div>
+    <iframe id="pdfModalFrame" src="" title="PDF tool"></iframe>
+  </div>
+</div>
+
+
+<script>
+/* tps Capital intranet wrapper (added when copied from tps-capital-leadership):
+   - ?tab=vision|traction|rocketfuel|toolkit&embed=1 selects a tab and hides the tab bar
+     so meetings.html can show these as its own sub-menu.
+   - Leadership-only: a signed-in user without profiles.can_view_team_notes is sent
+     back to meetings.html. (Client-side gate; the wall is the login middleware.) */
+(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get('embed')==='1'){
+    var st=document.createElement('style');
+    st.textContent='.tabs{display:none!important}';
+    document.head.appendChild(st);
+  }
+  var tab=p.get('tab');
+  if(tab){
+    window.addEventListener('DOMContentLoaded',function(){
+      var btns=document.querySelectorAll('.tab-btn');
+      for(var i=0;i<btns.length;i++){
+        if((btns[i].getAttribute('onclick')||'').indexOf("'"+tab+"'")>-1){switchTab(tab,btns[i]);break;}
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

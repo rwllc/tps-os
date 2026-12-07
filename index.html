@@ -389,7 +389,7 @@ const SLIDES=[
  `<div class="tpos-shell">
     <nav class="tpos-nav" id="tposNav" aria-label="TPS-OS EOS components"></nav>
     <div class="tpos-work" id="tposWork"></div>
-    <div style="padding:0 26px 24px"><a href="operating-system/index.html" target="_blank" rel="noopener" style="display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:10px 16px;font-size:12px;font-weight:800;text-decoration:none">Open full TPS-OS workspace ↗</a></div>
+    <div style="padding:0 26px 24px"><a href="operating-system/index.html" style="display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:10px 16px;font-size:12px;font-weight:800;text-decoration:none">Open full TPS-OS workspace</a></div>
   </div>`},
 
 {tab:'AI in 2027',eyebrow:'1:40 · AI AND AUTOMATION · BOB WOOD',h1:'Where AI earns its keep in 2027',body:
@@ -453,7 +453,7 @@ SLIDES.forEach((s,i)=>{
   d.innerHTML=`<div class="eyebrow">${s.eyebrow}</div><h1>${s.h1}</h1>${s.body}`;
   stage.appendChild(d);
   const b=document.createElement('button');
-  b.className='tab'+(s.aside?' aside':''); b.onclick=()=>go(i);
+  b.className='tab'+(s.aside?' aside':''); b.onclick=()=>s.tab==='TPS-OS'?(window.location.href='operating-system/index.html'):go(i);
   b.innerHTML=`<span class="n">${s.aside?'★':i+1}</span>${s.tab}`;
   tabs.appendChild(b);
 });
