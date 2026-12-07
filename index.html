@@ -47,6 +47,13 @@ h2{font-size:17px;font-weight:800;color:var(--blue);margin:26px 0 11px}
 .card .lbl{font-size:13px;line-height:1.4;color:#222}
 .intro-cards .card .big{font-size:clamp(28px,3.4vw,44px);margin-bottom:13px}
 .intro-cards .card .lbl{font-size:clamp(17px,1.65vw,23px);line-height:1.35}
+.intro-points{list-style:none;counter-reset:intro-point;margin:10px 0 0;padding:0}
+.intro-points>li{counter-increment:intro-point;display:grid;grid-template-columns:46px 1fr;gap:15px;align-items:start;font-size:clamp(19px,1.8vw,25px);line-height:1.4;margin-bottom:24px}
+.intro-points>li::before{content:counter(intro-point);display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;font-weight:900;line-height:1}
+.intro-points b{display:block;color:var(--blue);margin-bottom:3px}
+.intro-subpoints{list-style:none;counter-reset:intro-sub;margin:10px 0 0;padding:0}
+.intro-subpoints li{counter-increment:intro-sub;font-size:clamp(17px,1.55vw,22px);line-height:1.35;margin:7px 0}
+.intro-subpoints li::before{content:counter(intro-sub) '. ';color:var(--blue);font-weight:900}
 
 ul.pts{list-style:none}
 ul.pts li{font-size:clamp(15px,1.45vw,18px);line-height:1.5;margin-bottom:15px;padding-left:0}
@@ -348,9 +355,11 @@ const SLIDES=[
  introCards([['ID','Instinctive Drives — how each of you is built to perform and how you operate as a team.'],
         ['TPOS','The operating system from <i>Traction</i> and <i>Rocket Fuel</i>.'],
         ['AI','Implement processes, systems, and data for speed and efficiency.']])+ 
- pts([["Coaching and advisory, not a seminar.","I work alongside a leadership team for a year, not a day. You keep the system after I'm gone."],
-      ["I've sat in your seat.","I helped grow a company from $6M to $25M over ten years as the integrator. I know what breaks at $5M, $9M and $20M."],
-      ["Today is three things.","How this team is wired. The operating system we'll run on. And where AI earns its keep in 2027."]])+
+ `<ol class="intro-points">
+   <li><div><b>Coaching and Advisory</b>I work alongside a leadership team for a year, not a day. You keep the system after I'm gone.</div></li>
+   <li><div><b>I've sat in your seat.</b>I helped grow a company from $6M to $25M over ten years as the integrator. I know what breaks at $5M, $9M and $20M.</div></li>
+   <li><div><b>Today is 3 things:</b><ol class="intro-subpoints"><li>How this team is wired.</li><li>The operating system we'll run on.</li><li>Where AI earns its keep in 2027.</li></ol></div></li>
+ </ol>`+
  `<div class="note">Bob Wood · Robert Wood LLC · coaching, advisory, executive recruiting</div>`},
 
 {tab:'Team Map',eyebrow:'REFERENCE · NOT IN THE MAIN FLOW',h1:'The team map',body:
