@@ -117,7 +117,7 @@ ul.pts li b{color:var(--blue)}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
 .vtab:hover{border-color:var(--blue);color:var(--blue)}
 .vtab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-#teamPanel{display:none;margin-top:26px;padding-top:22px;padding-bottom:50vh;border-top:2px solid var(--ltgrey)}
+#teamPanel{display:none;margin-top:26px;padding-top:22px;border-top:2px solid var(--ltgrey)}
 #teamPanel.on{display:block}
 .panel-head{font-size:15px;font-weight:900;color:var(--blue);margin-bottom:14px;letter-spacing:.01em}
 .pclose{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 13px;font-size:11.5px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit}
@@ -449,12 +449,11 @@ function ntvHTML(n){return `<div class="ntv">
 
 function centerDrivePanel(){
   requestAnimationFrame(()=>{
-    const stage=document.getElementById('stage');
-    const grid=document.querySelector('#teamPanel .drive-grid');
-    if(!stage||!grid)return;
-    const sr=stage.getBoundingClientRect(),gr=grid.getBoundingClientRect();
-    const delta=(gr.top-sr.top)-((stage.clientHeight-gr.height)/2);
-    stage.scrollBy({top:delta,behavior:'smooth'});
+    const panel=document.getElementById('teamPanel');
+    if(!panel)return;
+    // Match the original Team Map: bring the complete breakout panel into the
+    // nearest visible position, leaving the lower edge of the initials chart above it.
+    panel.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
   });
 }
 
