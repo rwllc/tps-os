@@ -79,6 +79,10 @@ ul.pts li b{color:var(--blue)}
 .panel-open .profile-down.inactive{height:65px;background:#fff}
 .panel-open .profile-up.neutral-half,.panel-open .profile-down.neutral-half{height:105px;background:#fff}
 .panel-open .profile-down.active{background:var(--drive-bg)!important;padding-bottom:12px}
+.panel-open .profile-drive{height:clamp(360px,55vh,500px)}
+.panel-open .profile-up.active,.panel-open .profile-down.active{height:auto;flex:4}
+.panel-open .profile-up.inactive,.panel-open .profile-down.inactive{height:auto;flex:1}
+.panel-open .profile-up.neutral-half,.panel-open .profile-down.neutral-half{height:auto;flex:1}
 .panel-open .profile-copy{overflow:visible}
 .panel-open .team-controls{padding:4px 0;margin-top:8px;margin-bottom:10px}
 .panel-open .team-controls{position:fixed;top:52px;left:max(20px,calc(50% - 586px));right:max(20px,calc(50% - 586px));margin:0}
@@ -135,10 +139,10 @@ ul.pts li b{color:var(--blue)}
 .profile-headline .desc{font-size:7.5px;color:#777;font-style:italic;margin-top:3px}
 .profile-direction{text-align:center;margin-top:8px}.profile-direction .desc{font-size:7.5px;color:#c0c0c0;font-style:italic;margin-bottom:3px}
 .profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
-.panel-open .profile-ntv{font-size:10px;line-height:1.45}
-.panel-open .profile-ntv .tag{font-size:7px}
+.panel-open .profile-ntv{font-size:clamp(9px,.95vw,13px);line-height:1.45}
+.panel-open .profile-ntv .tag{font-size:clamp(6px,.55vw,8px)}
 .team-copy{font-size:8.5px;line-height:1.5;color:#333}
-.panel-open .team-copy{font-size:11px;line-height:1.4}
+.panel-open .team-copy{font-size:clamp(10px,1.05vw,14px);line-height:1.4}
 .vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .team-controls{position:sticky;top:0;z-index:20;justify-content:center;margin-top:18px;margin-bottom:18px;padding:8px 0;background:#fff;border-bottom:1px solid var(--line)}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
