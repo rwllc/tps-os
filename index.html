@@ -65,6 +65,10 @@ ul.pts li b{color:var(--blue)}
 
 /* ── TEAM MAP ── */
 #mapWrap{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
+.panel-open #mapWrap .dbody{height:160px}
+.panel-open .roster{display:none}
+.panel-open .profile-up,.panel-open .profile-down{height:150px;min-height:0}
+.panel-open .profile-copy{overflow:auto}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
 .dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
@@ -114,7 +118,7 @@ ul.pts li b{color:var(--blue)}
 .profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
 .team-copy{font-size:8.5px;line-height:1.5;color:#333}
 .vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-.team-controls{justify-content:center;margin-top:18px;margin-bottom:18px}
+.team-controls{position:sticky;top:0;z-index:20;justify-content:center;margin-top:18px;margin-bottom:18px;padding:8px 0;background:#fff;border-bottom:1px solid var(--line)}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
 .vtab:hover{border-color:var(--blue);color:var(--blue)}
 .vtab.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -321,12 +325,12 @@ const SLIDES=[
 
 {tab:'Team Map',aside:true,eyebrow:'REFERENCE · NOT IN THE MAIN FLOW',h1:'The team map',body:
  `<p style="font-size:16px;color:#444;margin-bottom:18px;max-width:900px">Every leader plotted on all four drives. <b style="color:var(--blue)">Scores above 6 pull up, below 4 pull down, 5 is true centre.</b> Use the tabs for the team view, or click any dot or name for an individual's full profile.</p>
-  <div id="mapWrap"></div>
   <div class="vtabs team-controls">
     <button class="vtab" data-mode="culture" onclick="showTeamView('culture')">Team Culture</button>
     <button class="vtab" data-mode="strategies" onclick="showTeamView('strategies')">Leadership Strategies</button>
     <button class="vtab" data-mode="watchouts" onclick="showTeamView('watchouts')">What to Watch Out For</button>
   </div>
+  <div id="mapWrap"></div>
   <div class="roster" id="roster"></div>
   <div id="teamPanel"></div>
   <div class="note">Instinctive Drives® · I.D. System™ · 7 of 8 TPS leaders assessed</div>`}
@@ -455,10 +459,19 @@ function centerDrivePanel(){
     // Match the original Team Map: bring the complete breakout panel into the
     // nearest visible position, leaving the lower edge of the initials chart above it.
     panel.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+    // The controls are sticky at the top of the slide; make room for the full
+    // initials chart beneath them after the browser finishes its scroll.
+    setTimeout(()=>{
+      const stage=document.getElementById('stage'),controls=document.querySelector('.team-controls'),map=document.getElementById('mapWrap');
+      if(!stage||!controls||!map)return;
+      const cr=controls.getBoundingClientRect(),mr=map.getBoundingClientRect();
+      stage.scrollBy({top:mr.top-(cr.bottom+10),behavior:'smooth'});
+    },180);
   });
 }
 
 function showTeamView(mode){
+  document.body.classList.add('panel-open');
   curTeamView=mode;
   document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   document.querySelectorAll('.dot.sel,.rchip.sel').forEach(e=>e.classList.remove('sel'));
@@ -474,6 +487,7 @@ function showTeamView(mode){
 }
 
 function showProfileInline(pi){
+  document.body.classList.add('panel-open');
   document.querySelectorAll('.vtab').forEach(b=>b.classList.remove('on'));
   document.querySelectorAll('.dot').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
   document.querySelectorAll('.rchip').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
