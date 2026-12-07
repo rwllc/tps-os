@@ -95,6 +95,22 @@ ul.pts li b{color:var(--blue)}
 .ntv p{font-size:13px;line-height:1.55;color:#333;margin-bottom:11px}
 .ntv p:last-child{margin-bottom:0}
 .mcols{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.profile-drive{border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.profile-up{background:var(--drive-bg);padding:10px 9px 8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;min-height:180px}
+.profile-down{background:#f9f9f9;padding:8px 9px 10px;display:flex;flex-direction:column;min-height:180px;border-radius:0 0 10px 10px}
+.profile-neutral{padding:4px 8px;background:#f4f4f4;border-top:1.5px dashed #bbb;border-bottom:1.5px dashed #bbb;text-align:center;font-size:6.5px;font-weight:900;letter-spacing:.1em;color:#bbb}
+.profile-copy{background:rgba(255,255,255,.72);border-radius:7px;padding:8px 9px;border-left:3px solid var(--drive);flex:1}
+.profile-copy.down{background:rgba(255,255,255,.82);border-left-color:#9CA3AF}
+.profile-copy .score{font-size:8px;font-weight:800;color:var(--drive);margin-bottom:5px;letter-spacing:.02em}
+.profile-copy.down .score{color:#6B7280}
+.profile-ntv{font-size:9px;line-height:1.55;color:#333}
+.profile-ntv div{margin-bottom:6px}.profile-ntv div:last-child{margin-bottom:0}
+.profile-ntv .tag{display:inline-block;font-size:6.5px;font-weight:900;letter-spacing:.12em;color:#fff;padding:1px 5px;border-radius:3px;margin-bottom:2px}
+.profile-headline{text-align:center;margin-bottom:8px}
+.profile-headline .pill{display:inline-block;padding:3px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
+.profile-headline .desc{font-size:7.5px;color:#777;font-style:italic;margin-top:3px}
+.profile-direction{text-align:center;margin-top:8px}.profile-direction .desc{font-size:7.5px;color:#c0c0c0;font-style:italic;margin-bottom:3px}
+.profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
 .vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
 .vtab:hover{border-color:var(--blue);color:var(--blue)}
@@ -364,7 +380,8 @@ function drawMap(){
     const groups={};
     TEAM.forEach((p,pi)=>{const s=p.scores[di];(groups[s]=groups[s]||[]).push(pi);});
     let dots='';
-    const scorePct=s=>s===70?5:10+(9-s)/8*89;
+    // Keep the initials circles fully inside the track at both extremes.
+    const scorePct=s=>s===70?5:5+(9-s)/8*90;
     for(let s=1;s<=9;s++){const top=scorePct(s);dots+=`<div class="gridline" style="top:${top}%"></div><div class="tick" style="top:${top}%">${s}</div>`;}
     const t6=scorePct(6),t4=scorePct(4),t5=scorePct(5),band=(t4-t6)*.30;
     dots+=`<div class="neutral-band" style="top:${t5-band/2}%;height:${band}%;background:${dr.bg};border-color:${dr.color}"></div><div class="neutral-label" style="color:${dr.color};top:${t5}%">NEUTRAL</div>`;
