@@ -114,6 +114,7 @@ ul.pts li b{color:var(--blue)}
 .profile-direction .pill{display:inline-block;padding:2px 11px;border-radius:999px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em}
 .team-copy{font-size:8.5px;line-height:1.5;color:#333}
 .vtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.team-controls{justify-content:center;margin-top:18px;margin-bottom:18px}
 .vtab{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:9px 18px;font-size:13px;font-weight:800;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
 .vtab:hover{border-color:var(--blue);color:var(--blue)}
 .vtab.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -320,12 +321,12 @@ const SLIDES=[
 
 {tab:'Team Map',aside:true,eyebrow:'REFERENCE · NOT IN THE MAIN FLOW',h1:'The team map',body:
  `<p style="font-size:16px;color:#444;margin-bottom:18px;max-width:900px">Every leader plotted on all four drives. <b style="color:var(--blue)">Scores above 6 pull up, below 4 pull down, 5 is true centre.</b> Use the tabs for the team view, or click any dot or name for an individual's full profile.</p>
-  <div class="vtabs">
+  <div id="mapWrap"></div>
+  <div class="vtabs team-controls">
     <button class="vtab" data-mode="culture" onclick="showTeamView('culture')">Team Culture</button>
     <button class="vtab" data-mode="strategies" onclick="showTeamView('strategies')">Leadership Strategies</button>
     <button class="vtab" data-mode="watchouts" onclick="showTeamView('watchouts')">What to Watch Out For</button>
   </div>
-  <div id="mapWrap"></div>
   <div class="roster" id="roster"></div>
   <div id="teamPanel"></div>
   <div class="note">Instinctive Drives® · I.D. System™ · 7 of 8 TPS leaders assessed</div>`}
