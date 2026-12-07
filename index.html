@@ -9,7 +9,8 @@
 :root{
   --blue:#005088; --blue-lt:#4AB5E0; --grey:#4D4D4D; --ltgrey:#E2E2E2;
   --ink:#1a1a1a; --mut:#6b7280; --bg:#ffffff; --line:#e6e8eb;
-  --v:#005088; --a:#15803D; --c:#BE185D; --i:#B45309;
+  /* Canonical Instinctive Drives colors — shared with the original Team Map */
+  --v:#7C3AED; --a:#15803D; --c:#BE185D; --i:#B45309;
   --tab-h:52px;
 }
 html,body{height:100%}
@@ -63,18 +64,24 @@ ul.pts li b{color:var(--blue)}
 .readit b{color:var(--blue)}
 
 /* ── TEAM MAP ── */
-#mapWrap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
-.dcol{border:2px solid;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.dhead{padding:9px;text-align:center;color:#fff}
-.dhead .dn{font-size:12px;font-weight:900;letter-spacing:.09em}
-.dhead .dw{font-size:10px;opacity:.9;margin-top:2px}
-.dbody{position:relative;height:330px;background:linear-gradient(180deg,rgba(0,0,0,.035),transparent 45%,transparent 55%,rgba(0,0,0,.035))}
-.dmid{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #cfd4d9}
-.dmidlbl{position:absolute;right:5px;top:50%;transform:translateY(-120%);font-size:8px;color:#9aa1a8;font-weight:700;letter-spacing:.08em}
-.dot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;color:#fff;font-size:10px;font-weight:900;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.15s}
-.dot:hover{transform:translate(-50%,-50%) scale(1.22);z-index:5}
-.dfoot{padding:7px;text-align:center;font-size:9px;font-weight:800;letter-spacing:.07em;color:#fff}
+#mapWrap{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
+.dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.dhead{font-size:26px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:7px 22px;border-radius:999px;margin-bottom:5px;white-space:nowrap}
+.dhead .dn{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
+.dhead .dw{font-size:13px;font-weight:700;color:#444;margin:5px 0 0;text-align:center;display:block}
+.dbody{position:relative;width:100%;height:500px;border-radius:14px;border:2.5px solid;overflow:hidden;background:#fff}
+.dmid{position:absolute;left:6px;right:6px;top:50%;height:1px;border-top:1.5px dashed;opacity:.35}
+.dmidlbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:7px;font-weight:900;letter-spacing:.08em;opacity:.4;text-transform:uppercase;white-space:nowrap;background:#f4f4f4;padding:4px 8px;color:#bbb}
+.gridline{position:absolute;left:0;right:0;height:1px;background:rgba(0,0,0,.07)}
+.tick{position:absolute;right:5px;font-size:7.5px;font-weight:700;color:rgba(0,0,0,.22);transform:translateY(-50%);line-height:1}
+.neutral-band{position:absolute;left:0;right:0;border:1.5px solid;border-radius:4px;opacity:.6}
+.neutral-label{position:absolute;left:50%;transform:translateX(-50%);font-size:7px;font-weight:900;letter-spacing:.08em;opacity:.4;text-transform:uppercase;white-space:nowrap}
+.dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;color:#fff;font-size:8px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid rgba(255,255,255,.65);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.12s;z-index:2}
+.dot:hover{transform:translate(-50%,-50%) scale(1.22);z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.dfoot{font-size:24px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;padding:6px 20px;border-radius:999px;margin-top:4px;white-space:nowrap}
+.down-desc{font-size:13px;font-weight:700;color:#999;margin-top:5px;text-align:center}
+.drive-name{font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-top:7px}
 .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .rchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 13px 5px 5px;cursor:pointer;font-size:12.5px;font-weight:700;transition:.15s;background:#fff}
 .rchip:hover{border-color:var(--blue);background:#f7f9fb}
@@ -110,7 +117,7 @@ ul.pts li b{color:var(--blue)}
 .kbd{font-size:10px;color:#9aa1a8}
 @media(max-width:860px){
   .cards{grid-template-columns:1fr}.slide{padding:26px 20px 80px}
-  #mapWrap{grid-template-columns:repeat(2,1fr)}.mcols{grid-template-columns:1fr 1fr}
+  #mapWrap{display:grid;grid-template-columns:repeat(2,1fr)}.mcols{grid-template-columns:1fr 1fr}
   .crow{grid-template-columns:120px 1fr;gap:10px}
 }
 </style>
@@ -133,13 +140,13 @@ ul.pts li b{color:var(--blue)}
 <script>
 /* ═══════════ DATA ═══════════ */
 const DRIVES=[
- {name:'VERIFY',      color:'#005088',bg:'#E6EEF4',useWord:'RIGHT',   useDesc:'Get it Right',     avoidWord:'ACCEPT',  avoidDesc:'Accept as-is'},
+ {name:'VERIFY',      color:'#7C3AED',bg:'#EDE9FE',useWord:'RIGHT',   useDesc:'Get it Right',     avoidWord:'ACCEPT',  avoidDesc:'Accept as-is'},
  {name:'AUTHENTICATE',color:'#15803D',bg:'#DCFCE7',useWord:'REAL',    useDesc:'Make it Real',     avoidWord:'IDEAL',   avoidDesc:'Make it Ideal'},
  {name:'COMPLETE',    color:'#BE185D',bg:'#FCE7F3',useWord:'WHOLE',   useDesc:'Keep it Whole',    avoidWord:'FLEXIBLE',avoidDesc:'Keep it Flexible'},
  {name:'IMPROVISE',   color:'#B45309',bg:'#FEF3C7',useWord:'POSSIBLE',useDesc:'Make it Possible', avoidWord:'CERTAIN', avoidDesc:'Make it Certain'}];
 
 const TEAM=[
- {first:'Doug',   last:'Horner',   init:'DH',color:'#005088',id:'6772',scores:[6,7,7,2]},
+ {first:'Doug',   last:'Horner',   init:'DH',color:'#7C3AED',id:'6772',scores:[6,7,7,2]},
  {first:'Tom',    last:'Bordeaux', init:'TB',color:'#15803D',id:'7525',scores:[7,5,2,5]},
  {first:'David',  last:'Baker',    init:'DB',color:'#BE185D',id:'8752',scores:[8,7,5,2]},
  {first:'Jose',   last:'Bautista', init:'JB',color:'#B45309',id:'7742',scores:[7,7,4,2]},
@@ -235,7 +242,7 @@ const SLIDES=[
 
 {tab:'Culture',eyebrow:'1:10 · INSTINCTIVE DRIVES · BOB WOOD',h1:'Your team culture, in four drives',body:
  `<div class="legend">
-    <span><i class="sw" style="background:#005088"></i>USE</span>
+    <span><i class="sw" style="background:#7C3AED"></i>USE</span>
     <span><i class="sw" style="background:#B5BDC4"></i>NEUTRAL</span>
     <span><i class="sw" style="background:#4AB5E0"></i>AVOID</span></div>
   <div id="bars"></div>
@@ -340,7 +347,7 @@ function drawBars(){
     host.innerHTML=CULT.map(([n,u,ne,a,t])=>`
       <div class="crow"><div><div class="cname">${n}</div><div class="ctag">${t}</div></div>
       <div class="ctrack">
-        ${u?`<div class="cseg" data-w="${u}" style="background:#005088">${u}%</div>`:''}
+        ${u?`<div class="cseg" data-w="${u}" style="background:#7C3AED">${u}%</div>`:''}
         ${ne?`<div class="cseg" data-w="${ne}" style="background:#B5BDC4">${ne}%</div>`:''}
         ${a?`<div class="cseg" data-w="${a}" style="background:#4AB5E0">${a}%</div>`:''}
       </div></div>`).join('');
@@ -357,19 +364,24 @@ function drawMap(){
     const groups={};
     TEAM.forEach((p,pi)=>{const s=p.scores[di];(groups[s]=groups[s]||[]).push(pi);});
     let dots='';
+    const scorePct=s=>s===70?5:10+(9-s)/8*89;
+    for(let s=1;s<=9;s++){const top=scorePct(s);dots+=`<div class="gridline" style="top:${top}%"></div><div class="tick" style="top:${top}%">${s}</div>`;}
+    const t6=scorePct(6),t4=scorePct(4),t5=scorePct(5),band=(t4-t6)*.30;
+    dots+=`<div class="neutral-band" style="top:${t5-band/2}%;height:${band}%;background:${dr.bg};border-color:${dr.color}"></div><div class="neutral-label" style="color:${dr.color};top:${t5}%">NEUTRAL</div>`;
     Object.keys(groups).forEach(sc=>{
-      const s=+sc, ids=groups[sc], top=(9-s)/8*88+6;
+      const s=+sc, ids=groups[sc], top=scorePct(s);
       ids.forEach((pi,k)=>{
         const p=TEAM[pi], left=ids.length===1?50:50+(k-(ids.length-1)/2)*26;
         dots+=`<div class="dot" data-pi="${pi}" style="top:${top}%;left:${left}%;background:${p.color}" title="${p.first} · full profile" onclick="showProfileInline(${pi})">${p.init}</div>`;
       });
     });
-    return `<div class="dcol" style="border-color:${dr.color}">
-      <div class="dhead" style="background:${dr.color}">
-        <div class="dn">${dr.name}</div><div class="dw">↑ ${dr.useWord} — ${dr.useDesc}</div></div>
-      <div class="dbody" style="background:${dr.bg}">
-        <div class="dmid"></div><div class="dmidlbl">5 · NEUTRAL</div>${dots}</div>
-      <div class="dfoot" style="background:${dr.color}">↓ ${dr.avoidWord} — ${dr.avoidDesc}</div></div>`;
+    return `<div class="dcol">
+      <div class="dhead" style="background:${dr.color}">↑ ${dr.useWord}</div>
+      <div class="dw">${dr.useDesc}</div>
+      <div class="dbody" style="border-color:${dr.color}">${dots}</div>
+      <div class="drive-name" style="color:${dr.color}">${dr.name}</div>
+      <div class="dfoot" style="background:${dr.color}">↓ ${dr.avoidWord}</div>
+      <div class="down-desc">${dr.avoidDesc}</div></div>`;
   }).join('');
   document.getElementById('roster').innerHTML=
     TEAM.map((p,i)=>`<div class="rchip" data-pi="${i}" onclick="showProfileInline(${i})"><span class="rav" style="background:${p.color}">${p.init}</span>${p.first} ${p.last} <span class="code">${p.id}</span></div>`).join('')
@@ -412,14 +424,23 @@ function showProfileInline(pi){
   document.querySelectorAll('.dot').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
   document.querySelectorAll('.rchip').forEach(e=>e.classList.toggle('sel',+e.dataset.pi===pi));
   const p=TEAM[pi];
+  const ntvBlock=ntv=>`<div class="profile-ntv">
+    <div><span class="tag" style="background:#1D4ED8">NEED</span><br>${ntv.need}</div>
+    <div><span class="tag" style="background:#15803D">TALENT</span><br>${ntv.talent}</div>
+    <div><span class="tag" style="background:#B45309">VULNERABILITY</span><br>${ntv.vuln}</div></div>`;
   const cols=DRIVES.map((dr,di)=>{
     const s=p.scores[di],d=dir(s),n=NTV[dr.name][d];
-    return `<div style="border:2px solid ${dr.color};border-radius:9px;overflow:hidden">
-      <div style="background:${dr.color};color:#fff;padding:7px;text-align:center">
-        <div style="font-size:10.5px;font-weight:900;letter-spacing:.08em">${dr.name}</div>
-        <div style="font-size:19px;font-weight:900;margin-top:1px">${s}</div>
-        <div style="font-size:9px;opacity:.9">${d} &middot; ${intensity(s)}</div></div>
-      <div style="padding:9px;background:${dr.bg}">${ntvHTML(n)}</div></div>`;
+    const isUp=d==='UP',isDown=d==='DOWN',isN=d==='NEUTRAL';
+    return `<div class="profile-drive" style="border:2.5px solid ${dr.color};--drive:${dr.color};--drive-bg:${dr.bg}">
+      <div class="profile-up">
+        <div class="profile-headline"><div class="pill" style="background:${dr.color}">↑ ${dr.useWord}</div><div class="desc">${dr.useDesc}</div></div>
+        ${isUp?`<div class="profile-copy"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
+      </div>
+      <div class="profile-neutral">— NEUTRAL · 5 —${isN?`&nbsp;<span style="color:${dr.color};font-size:7.5px">${p.init} · ${s}</span>`:''}</div>
+      <div class="profile-down">
+        ${isDown?`<div class="profile-copy down"><div class="score">Score ${s} · ${intensity(s)}</div>${ntvBlock(n)}</div>`:'<div style="flex:1"></div>'}
+        <div class="profile-direction"><div class="desc">${dr.avoidDesc}</div><div class="pill" style="background:${dr.color}">↓ ${dr.avoidWord}</div></div>
+      </div></div>`;
   }).join('');
   const panel=document.getElementById('teamPanel');
   panel.innerHTML=`<div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
