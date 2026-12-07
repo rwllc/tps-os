@@ -457,14 +457,6 @@ function centerDrivePanel(){
     // Match the original Team Map: bring the complete breakout panel into the
     // nearest visible position, leaving the lower edge of the initials chart above it.
     panel.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
-    // The controls are sticky at the top of the slide; make room for the full
-    // initials chart beneath them after the browser finishes its scroll.
-    setTimeout(()=>{
-      const stage=document.getElementById('stage'),controls=document.querySelector('.team-controls'),map=document.getElementById('mapWrap');
-      if(!stage||!controls||!map)return;
-      const cr=controls.getBoundingClientRect(),mr=map.getBoundingClientRect();
-      stage.scrollBy({top:mr.top-(cr.bottom+10),behavior:'smooth'});
-    },180);
   });
 }
 
